@@ -1,9 +1,23 @@
 # Alarm Hikari
 
-Alarm web dengan jam yang bisa diatur sendiri dan nada dari file suara milikmu (mp3/wav/ogg/m4a). Buka `index.html` di browser.
+Alarm dengan jam yang bisa diatur sendiri dan nada dari file suara milikmu. Ada dua versi dengan desain yang sama.
 
-- Atur jam, nama, ulang sekali atau setiap hari
-- Upload suara sendiri, tersimpan di browser
-- Tunda 5 menit, jaga layar tetap menyala
+## Web
+Buka `index.html` di browser. Alarm hanya bunyi selama tab terbuka dan perangkat tidak tidur.
 
-Catatan: alarm hanya berbunyi selama tab terbuka dan perangkat tidak tidur.
+## Android (native)
+Folder `android/`, ditulis dengan Kotlin dan Jetpack Compose.
+
+Cara build:
+1. Buka folder `android/` di Android Studio, lalu tunggu Gradle sync.
+2. Jalankan ke HP atau emulator (Android 8.0 ke atas), atau Build > Build APK.
+
+Fitur:
+- Atur jam, nama, dan hari ulang (Sen sampai Min). Tanpa hari dipilih, alarm bunyi sekali.
+- Nada dari file suara sendiri (mp3, wav, ogg, m4a) per alarm, ada tombol coba bunyikan.
+- Tetap bunyi saat aplikasi ditutup, saat HP idle, dan setelah restart.
+- Layar Matikan/Tunda muncul di lock screen. Tunda 5, 10, atau 15 menit.
+- Volume naik perlahan dan getar, bisa dimatikan per alarm.
+- Tema terang dan gelap mengikuti sistem.
+
+Aplikasi ini tidak menyertakan suara anime. Pakai file milikmu sendiri.
