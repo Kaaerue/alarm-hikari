@@ -1,0 +1,660 @@
+<title>Alarm Nada Anime</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* Layout: satu kolom sempit. Jam besar di atas, lalu form alarm baru, pilihan nada, dan daftar alarm. */
+:root {
+  --bg: #F2F4FA;
+  --surface: #FFFFFF;
+  --fg: #1A1F3D;
+  --muted: #5C6486;
+  --line: #D5DAEA;
+  --accent: #E8386F;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #FCE3EB;
+  --knob: #FFFFFF;
+  --danger: #C62F3F;
+  --f-display: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
+  --f-num: 'Space Grotesk', ui-monospace, system-ui, sans-serif;
+  --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101330; --surface: #181C40; --fg: #EEF0FF; --muted: #9AA3CF; --line: #2C3262;
+    --accent: #FF7AA2; --accent-fg: #1A0A12; --accent-soft: #3A1C33; --knob: #FFFFFF; --danger: #FF8A94;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101330; --surface: #181C40; --fg: #EEF0FF; --muted: #9AA3CF; --line: #2C3262;
+  --accent: #FF7AA2; --accent-fg: #1A0A12; --accent-soft: #3A1C33; --knob: #FFFFFF; --danger: #FF8A94;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 var(--f-body);
+  padding-block: 24px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 22px; }
+h1 { font: 700 1.6rem/1.15 var(--f-display); margin: 0; text-wrap: balance; }
+h2 { font: 700 1.05rem/1.2 var(--f-display); margin: 0; text-wrap: balance; }
+.kana { font: 500 .78rem var(--f-display); letter-spacing: .16em; color: var(--accent); margin-bottom: 4px; }
+.lede { margin: 8px 0 0; color: var(--muted); max-width: 52ch; }
+
+.clock { padding: 6px 2px 0; }
+.time { font: 700 clamp(3.6rem, 19vw, 5.6rem)/1 var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.time small { font-size: .36em; color: var(--muted); letter-spacing: 0; margin-left: .2em; }
+.date { color: var(--muted); margin-top: 8px; }
+.next { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; background: var(--accent-soft); padding: 7px 14px; border-radius: 999px; font-size: .88rem; }
+.next::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 14px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.cap { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+input[type=time], input[type=text] {
+  font: inherit; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; width: 100%;
+}
+input[type=time] { font: 700 1.9rem/1.1 var(--f-num); font-variant-numeric: tabular-nums; }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+
+.btn {
+  font: 600 .95rem var(--f-body); border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+  border-radius: 10px; padding: 10px 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.small { padding: 7px 12px; font-size: .85rem; }
+.btn.danger { color: var(--danger); }
+.btn.block { width: 100%; padding: 14px 16px; font-size: 1.05rem; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.seg { position: relative; display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; align-self: start; }
+.seg label { padding: 9px 16px; cursor: pointer; color: var(--muted); font-weight: 500; }
+.seg input:checked + label { background: var(--accent); color: var(--accent-fg); }
+.seg input:focus-visible + label { outline: 2px solid var(--fg); outline-offset: -2px; }
+
+.sound-name { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.msg { margin: 0; font-size: .86rem; color: var(--muted); min-height: 1.3em; }
+.msg.err { color: var(--danger); }
+.hint { margin: 0; font-size: .86rem; color: var(--muted); }
+
+.list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.alarm { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.alarm:first-child { border-top: 0; }
+.a-time { font: 700 2rem/1 var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.alarm.off .a-time { color: var(--muted); }
+.a-label { font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
+.a-meta { color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
+.empty { margin: 0; color: var(--muted); }
+
+.sw { position: relative; width: 46px; height: 28px; flex: none; }
+.sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sw span { position: absolute; inset: 0; border-radius: 999px; background: var(--line); transition: background .2s; pointer-events: none; }
+.sw span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--knob); box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.sw input:checked + span { background: var(--accent); }
+.sw input:checked + span::after { transform: translateX(18px); }
+.sw input:focus-visible + span { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.check input { accent-color: var(--accent); width: 18px; height: 18px; margin-top: 2px; flex: none; }
+
+.note { margin: 0; color: var(--muted); font-size: .86rem; max-width: 56ch; }
+
+.ring {
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; text-align: center;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 62%), var(--bg);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-y: auto;
+}
+.ring-inner { width: 100%; max-width: 420px; display: grid; gap: 14px; justify-items: center; }
+.pulse { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); margin-bottom: 8px; }
+.pulse::before, .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: ripple 1.8s ease-out infinite; }
+.pulse::after { animation-delay: .9s; }
+@keyframes ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(7); opacity: 0; } }
+.ring-time { font: 700 clamp(4rem, 24vw, 6.4rem)/1 var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.ring-label { font: 700 1.3rem/1.3 var(--f-display); overflow-wrap: anywhere; }
+.ring-actions { display: grid; gap: 10px; width: 100%; margin-top: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse::before, .pulse::after { animation: none; opacity: .4; }
+  .sw span, .sw span::after { transition: none; }
+}
+@media (max-width: 420px) {
+  .alarm { grid-template-columns: minmax(0, 1fr) auto; }
+  .alarm .btn { grid-column: 1 / -1; justify-self: start; }
+}
+</style>
+
+<main class="wrap">
+  <header>
+    <div class="kana">目覚まし</div>
+    <h1>Alarm Nada Anime</h1>
+    <p class="lede">Atur jam sendiri, lalu pakai file suara anime milikmu sebagai nada alarm.</p>
+  </header>
+
+  <section class="clock" aria-label="Jam sekarang">
+    <div class="time" id="clock" aria-live="off">--:--<small>--</small></div>
+    <div class="date" id="date">&nbsp;</div>
+    <div class="next" id="next">Belum ada alarm aktif</div>
+  </section>
+
+  <form class="panel" id="addForm" autocomplete="off">
+    <h2>Alarm baru</h2>
+    <div class="field">
+      <label class="cap" for="newTime">Jam</label>
+      <input type="time" id="newTime" value="06:00" required>
+    </div>
+    <div class="field">
+      <label class="cap" for="newLabel">Nama alarm (opsional)</label>
+      <input type="text" id="newLabel" maxlength="40" placeholder="Bangun pagi, kuliah, praktikum">
+    </div>
+    <div class="field">
+      <span class="cap" id="repLabel">Ulangi</span>
+      <div class="seg" role="radiogroup" aria-labelledby="repLabel">
+        <input class="sr" type="radio" name="rep" id="repOnce" value="once" checked><label for="repOnce">Sekali</label>
+        <input class="sr" type="radio" name="rep" id="repDaily" value="daily"><label for="repDaily">Setiap hari</label>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn primary" type="submit">Pasang alarm</button>
+      <button class="btn" type="button" id="plus1">Set 1 menit dari sekarang</button>
+    </div>
+    <p class="msg" id="addMsg" role="status"></p>
+  </form>
+
+  <section class="panel" aria-labelledby="soundTitle">
+    <h2 id="soundTitle">Nada alarm</h2>
+    <div class="field">
+      <span class="cap">Nada yang dipakai</span>
+      <div class="sound-name" id="soundName">Nada bawaan (lonceng)</div>
+    </div>
+    <div class="row">
+      <input class="sr" type="file" id="soundFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus">
+      <label class="btn" for="soundFile">Pilih file suara</label>
+      <button class="btn" type="button" id="test">Coba bunyikan</button>
+      <button class="btn" type="button" id="resetSound" hidden>Pakai nada bawaan</button>
+    </div>
+    <div class="field">
+      <label class="cap" for="vol">Volume</label>
+      <input type="range" id="vol" min="0" max="100" value="80">
+    </div>
+    <p class="hint">Pakai mp3, wav, ogg, atau m4a yang sudah kamu punya, misalnya rekaman suara karakter favoritmu. Aplikasi ini tidak menyertakan suara anime.</p>
+    <p class="msg" id="soundMsg" role="status"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="listTitle">
+    <div class="list-head">
+      <h2 id="listTitle">Alarm kamu</h2>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="keepTitle">
+    <h2 id="keepTitle">Biar alarm tetap bunyi</h2>
+    <label class="check" for="wake">
+      <input type="checkbox" id="wake">
+      <span>Jaga layar tetap menyala selama halaman ini terbuka</span>
+    </label>
+    <p class="note">Alarm hanya berbunyi kalau tab ini tetap terbuka dan perangkat tidak tidur. Untuk alarm semalaman, biarkan halaman terbuka, nyalakan opsi di atas, colok charger, dan cek volume. Setelah halaman dibuka, tekan Pasang alarm atau Coba bunyikan sekali supaya browser mengizinkan suara.</p>
+  </section>
+</main>
+
+<div class="ring" id="ring" role="alertdialog" aria-modal="true" aria-labelledby="ringLabel" hidden>
+  <div class="ring-inner">
+    <div class="pulse" aria-hidden="true"></div>
+    <div class="kana">目覚まし</div>
+    <div class="ring-time" id="ringTime">00:00</div>
+    <div class="ring-label" id="ringLabel">Alarm berbunyi</div>
+    <div class="ring-actions">
+      <button class="btn primary block" type="button" id="stop">Matikan</button>
+      <button class="btn block" type="button" id="snooze">Tunda 5 menit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'alarmNadaAnime.v1';
+  var DEFAULT_SOUND = 'Nada bawaan (lonceng)';
+  var $ = function (id) { return document.getElementById(id); };
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var uid = function () { return Math.random().toString(36).slice(2, 9); };
+  var esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  var alarms = [];
+  var vol = 0.8;
+  var sound = { name: DEFAULT_SOUND, url: null };
+  var ringing = null;
+  var testing = false;
+  var playingSound = false;
+  var audioCtx = null;
+  var synthTimer = null;
+  var wakeLock = null;
+  var lastMinute = -1;
+  var audioEl = new Audio();
+  audioEl.loop = true;
+  audioEl.preload = 'auto';
+  audioEl.onerror = function () {
+    if (sound.url) msg('File suara ini tidak bisa diputar. Coba file lain atau pakai nada bawaan.', true);
+  };
+
+  /* ---------- penyimpanan ---------- */
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        alarms = Array.isArray(o.alarms) ? o.alarms : [];
+        if (typeof o.vol === 'number') vol = Math.min(1, Math.max(0, o.vol));
+        return;
+      }
+    } catch (e) {}
+    alarms = [{ id: uid(), time: '06:00', label: 'Contoh: bangun pagi', repeat: 'daily', on: false }];
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ alarms: alarms, vol: vol })); } catch (e) {}
+  }
+
+  function openDb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open('alarm-nada-anime', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function idbSet(k, v) {
+    return openDb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(v, k);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function idbGet(k) {
+    return openDb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var q = db.transaction('kv', 'readonly').objectStore('kv').get(k);
+        q.onsuccess = function () { res(q.result); };
+        q.onerror = function () { rej(q.error); };
+      });
+    });
+  }
+  function idbDel(k) {
+    return openDb().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').delete(k);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+
+  /* ---------- suara ---------- */
+  function ensureCtx() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+    return audioCtx;
+  }
+  function unlock() {
+    ensureCtx();
+    try {
+      if (!audioEl.getAttribute('data-src')) return;
+      audioEl.muted = true;
+      var p = audioEl.play();
+      var done = function () {
+        if (!playingSound) { audioEl.pause(); try { audioEl.currentTime = 0; } catch (e) {} }
+        audioEl.muted = false;
+      };
+      if (p && p.then) p.then(done).catch(function () { audioEl.muted = false; });
+    } catch (e) {}
+  }
+  function beep(freq) {
+    var ctx = ensureCtx();
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol * 0.5), t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.26);
+  }
+  function synthLoop() {
+    stopSynth();
+    var notes = [784, 988, 1175, 988, 1319, 1175, 988, 784];
+    var i = 0;
+    var step = function () { beep(notes[i % notes.length]); i++; };
+    step();
+    synthTimer = setInterval(step, 260);
+  }
+  function stopSynth() {
+    if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+  }
+  function startSound() {
+    playingSound = true;
+    if (sound.url) {
+      if (audioEl.getAttribute('data-src') !== sound.url) {
+        audioEl.src = sound.url;
+        audioEl.setAttribute('data-src', sound.url);
+      }
+      audioEl.muted = false;
+      audioEl.volume = vol;
+      var p = audioEl.play();
+      if (p && p.catch) {
+        p.catch(function () {
+          msg('Browser menahan suara dari file. Nada bawaan dipakai sebagai cadangan.', true);
+          synthLoop();
+        });
+      }
+    } else {
+      synthLoop();
+    }
+  }
+  function stopSound() {
+    playingSound = false;
+    audioEl.pause();
+    try { audioEl.currentTime = 0; } catch (e) {}
+    stopSynth();
+  }
+  function msg(text, isErr) {
+    var el = $('soundMsg');
+    el.textContent = text || '';
+    el.className = 'msg' + (isErr ? ' err' : '');
+  }
+  function setTesting(on) {
+    testing = on;
+    $('test').textContent = on ? 'Hentikan' : 'Coba bunyikan';
+  }
+  function setSound(name, url) {
+    if (testing) { stopSound(); setTesting(false); }
+    if (sound.url) { try { URL.revokeObjectURL(sound.url); } catch (e) {} }
+    sound = { name: name, url: url };
+    $('soundName').textContent = name;
+    $('resetSound').hidden = !url;
+    audioEl.removeAttribute('data-src');
+    if (!url) audioEl.removeAttribute('src');
+  }
+
+  /* ---------- waktu ---------- */
+  function schedToday(a, now) {
+    var p = a.time.split(':');
+    var d = new Date(now);
+    d.setHours(+p[0], +p[1], 0, 0);
+    return d;
+  }
+  function nextOcc(a, now) {
+    if (a.snoozeUntil) return new Date(a.snoozeUntil);
+    var d = schedToday(a, now);
+    if (d <= now) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  function dayWord(d, now) {
+    return d.toDateString() === now.toDateString() ? 'Hari ini' : 'Besok';
+  }
+  function dayKey(a, now) { return now.toDateString() + a.time; }
+  function arm(a, now) {
+    if (schedToday(a, now) <= now) a.lastFired = dayKey(a, now);
+  }
+  function fmtDur(ms) {
+    var m = Math.ceil(ms / 60000);
+    if (m <= 1) return 'kurang dari semenit';
+    var h = Math.floor(m / 60);
+    var mm = m % 60;
+    return h ? h + ' jam ' + mm + ' menit' : mm + ' menit';
+  }
+
+  /* ---------- tampilan ---------- */
+  function updateClock(now) {
+    $('clock').innerHTML = pad(now.getHours()) + ':' + pad(now.getMinutes()) + '<small>' + pad(now.getSeconds()) + '</small>';
+    $('date').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function updateNext(now) {
+    var best = null;
+    alarms.forEach(function (a) {
+      if (!a.on) return;
+      var d = nextOcc(a, now);
+      if (!best || d < best) best = d;
+    });
+    $('next').textContent = best ? 'Alarm berikutnya dalam ' + fmtDur(best - now) : 'Belum ada alarm aktif';
+  }
+  function render() {
+    var now = new Date();
+    var list = $('list');
+    if (!alarms.length) {
+      list.innerHTML = '<p class="empty">Belum ada alarm. Atur jam di atas, lalu tekan Pasang alarm.</p>';
+    } else {
+      list.innerHTML = alarms.map(function (a) {
+        var meta = a.repeat === 'daily' ? 'Setiap hari' : 'Sekali';
+        if (a.on) {
+          if (a.snoozeUntil) {
+            var s = new Date(a.snoozeUntil);
+            meta += ' · Ditunda sampai ' + pad(s.getHours()) + ':' + pad(s.getMinutes());
+          } else {
+            meta += ' · ' + dayWord(nextOcc(a, now), now);
+          }
+        } else {
+          meta += ' · Mati';
+        }
+        return '<div class="alarm' + (a.on ? '' : ' off') + '">' +
+          '<div><div class="a-time">' + esc(a.time) + '</div>' +
+          '<div class="a-label">' + esc(a.label || 'Tanpa nama') + '</div>' +
+          '<div class="a-meta">' + esc(meta) + '</div></div>' +
+          '<label class="sw"><input type="checkbox" data-id="' + a.id + '"' + (a.on ? ' checked' : '') +
+          ' aria-label="Aktifkan alarm ' + esc(a.time) + '"><span></span></label>' +
+          '<button class="btn small danger" type="button" data-del="' + a.id + '">Hapus</button>' +
+          '</div>';
+      }).join('');
+    }
+    updateNext(now);
+  }
+
+  /* ---------- alarm berbunyi ---------- */
+  function fire(a) {
+    if (testing) { stopSound(); setTesting(false); }
+    ringing = a;
+    if (a.repeat === 'once') a.on = false;
+    save();
+    render();
+    $('ringTime').textContent = a.time;
+    $('ringLabel').textContent = a.label || 'Waktunya bangun!';
+    $('ring').hidden = false;
+    startSound();
+    try { $('stop').focus(); } catch (e) {}
+  }
+  function endRing() {
+    stopSound();
+    ringing = null;
+    $('ring').hidden = true;
+    save();
+    render();
+  }
+
+  function tick() {
+    var now = new Date();
+    updateClock(now);
+    if (now.getMinutes() !== lastMinute) { lastMinute = now.getMinutes(); render(); } else { updateNext(now); }
+    if (ringing) return;
+    for (var i = 0; i < alarms.length; i++) {
+      var a = alarms[i];
+      if (!a.on) continue;
+      if (a.snoozeUntil) {
+        if (Date.now() >= a.snoozeUntil) { a.snoozeUntil = null; fire(a); return; }
+        continue;
+      }
+      var sched = schedToday(a, now);
+      var diff = now - sched;
+      if (diff >= 0 && diff < 120000 && a.lastFired !== dayKey(a, now)) {
+        a.lastFired = dayKey(a, now);
+        fire(a);
+        return;
+      }
+    }
+  }
+
+  /* ---------- jaga layar ---------- */
+  function setWake(on) {
+    return Promise.resolve().then(function () {
+      if (on) {
+        return navigator.wakeLock.request('screen').then(function (l) {
+          wakeLock = l;
+          l.addEventListener('release', function () { wakeLock = null; });
+        });
+      }
+      if (wakeLock) { var l = wakeLock; wakeLock = null; return l.release(); }
+    }).catch(function () {
+      $('wake').checked = false;
+      wakeLock = null;
+      msg('Browser ini tidak mengizinkan menjaga layar tetap menyala. Biarkan layar menyala manual.', true);
+    });
+  }
+
+  /* ---------- event ---------- */
+  $('addForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    unlock();
+    var t = $('newTime').value;
+    if (!t) { $('addMsg').textContent = 'Isi jamnya dulu.'; return; }
+    var now = new Date();
+    var a = {
+      id: uid(), time: t, label: $('newLabel').value.trim().slice(0, 40),
+      repeat: document.querySelector('input[name=rep]:checked').value, on: true
+    };
+    arm(a, now);
+    alarms.push(a);
+    alarms.sort(function (x, y) { return x.time.localeCompare(y.time); });
+    save();
+    render();
+    $('newLabel').value = '';
+    $('addMsg').textContent = 'Alarm dipasang untuk ' + dayWord(nextOcc(a, now), now).toLowerCase() + ' pukul ' + t + '.';
+  });
+
+  $('plus1').addEventListener('click', function () {
+    var d = new Date(Date.now() + 60000);
+    $('newTime').value = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  });
+
+  $('list').addEventListener('change', function (e) {
+    var id = e.target && e.target.getAttribute('data-id');
+    if (!id) return;
+    unlock();
+    var a = alarms.filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    a.on = e.target.checked;
+    a.snoozeUntil = null;
+    if (a.on) arm(a, new Date());
+    save();
+    render();
+  });
+  $('list').addEventListener('click', function (e) {
+    var id = e.target && e.target.getAttribute && e.target.getAttribute('data-del');
+    if (!id) return;
+    alarms = alarms.filter(function (x) { return x.id !== id; });
+    save();
+    render();
+  });
+
+  $('soundFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var ok = (f.type || '').indexOf('audio/') === 0 || /\.(mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(f.name);
+    if (!ok) {
+      msg('File itu bukan audio. Coba mp3, wav, ogg, atau m4a.', true);
+      e.target.value = '';
+      return;
+    }
+    setSound(f.name, URL.createObjectURL(f));
+    unlock();
+    msg('Nada diganti. Tekan Coba bunyikan untuk mendengarnya.');
+    idbSet('sound', { name: f.name, blob: f }).then(function () {
+      msg('Nada diganti dan disimpan di browser ini. Tekan Coba bunyikan untuk mendengarnya.');
+    }).catch(function () {
+      msg('Nada dipakai, tapi tidak bisa disimpan. Setelah refresh, pilih file lagi.');
+    });
+    e.target.value = '';
+  });
+  $('resetSound').addEventListener('click', function () {
+    setSound(DEFAULT_SOUND, null);
+    idbDel('sound').catch(function () {});
+    msg('Kembali ke nada bawaan.');
+  });
+  $('test').addEventListener('click', function () {
+    if (ringing) return;
+    if (testing) { stopSound(); setTesting(false); return; }
+    startSound();
+    setTesting(true);
+  });
+  $('vol').addEventListener('input', function (e) {
+    vol = (+e.target.value) / 100;
+    audioEl.volume = vol;
+    save();
+  });
+  $('stop').addEventListener('click', function () {
+    if (ringing) ringing.snoozeUntil = null;
+    endRing();
+  });
+  $('snooze').addEventListener('click', function () {
+    if (ringing) {
+      ringing.on = true;
+      ringing.snoozeUntil = Date.now() + 5 * 60000;
+    }
+    endRing();
+  });
+  $('wake').addEventListener('change', function (e) { setWake(e.target.checked); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
+      if ($('wake').checked && !wakeLock) setWake(true);
+      tick();
+    }
+  });
+  var firstTouch = function () {
+    ensureCtx();
+    document.removeEventListener('pointerdown', firstTouch);
+  };
+  document.addEventListener('pointerdown', firstTouch);
+
+  /* ---------- mulai ---------- */
+  load();
+  $('vol').value = Math.round(vol * 100);
+  audioEl.volume = vol;
+  render();
+  tick();
+  setInterval(tick, 1000);
+
+  try {
+    idbGet('sound').then(function (rec) {
+      if (rec && rec.blob) setSound(rec.name, URL.createObjectURL(rec.blob));
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
