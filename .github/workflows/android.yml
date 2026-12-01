@@ -40,6 +40,18 @@ jobs:
           path: android/alarm-hikari-debug.apk
           if-no-files-found: error
 
+      - name: Update "latest" release (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest alarm-hikari-debug.apk \
+            --target "$GITHUB_SHA" \
+            --title "Build terbaru" \
+            --notes "APK debug otomatis dari commit ${GITHUB_SHA::7}." \
+            --prerelease
+
       - name: Attach APK to release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         env:

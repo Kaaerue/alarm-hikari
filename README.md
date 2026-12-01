@@ -23,4 +23,4 @@ Fitur:
 Aplikasi ini tidak menyertakan suara anime. Pakai file milikmu sendiri.
 
 ## Build lewat GitHub Actions
-Setiap push ke `main` yang mengubah folder `android/` otomatis membangun APK debug. Unduh dari tab Actions, buka run terbaru, lalu bagian Artifacts. Untuk membuat Release dengan APK terlampir, buat tag, misalnya `git tag v1.0 && git push origin v1.0`. Bisa juga dijalankan manual lewat Actions > Build Android APK > Run workflow.
+Setiap push ke `main` yang mengubah folder `android/` otomatis membangun APK debug dan memperbarui Release bernama "Build terbaru" (tag `latest`) dengan APK-nya. Unduh dari tab Releases. APK juga ada di Actions > run terbaru > Artifacts. Untuk Release versi tetap, buat tag, misalnya `git tag v1.0 && git push origin v1.0`. Bisa juga dijalankan manual lewat Actions > Build Android APK > Run workflow.
