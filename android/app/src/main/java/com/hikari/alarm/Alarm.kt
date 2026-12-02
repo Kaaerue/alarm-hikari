@@ -15,6 +15,16 @@ const val EXTRA_ALARM_ID = "alarm_id"
 /** Nama hari singkat, indeks 0 = Senin (sesuai java.time.DayOfWeek.value - 1). */
 val DAY_SHORT = listOf("Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min")
 
+/** Hari dalam kanji: 月火水木金土日. */
+val DAY_JP = listOf("月", "火", "水", "木", "金", "土", "日")
+
+fun formatClock(hour: Int, minute: Int, is24h: Boolean): String =
+    if (is24h) String.format(Locale.US, "%02d:%02d", hour, minute)
+    else String.format(Locale.US, "%d:%02d", if (hour % 12 == 0) 12 else hour % 12, minute)
+
+/** 午前 (sebelum tengah hari) atau 午後 (sesudahnya). */
+fun ampm(hour: Int): String = if (hour < 12) "午前" else "午後"
+
 data class Alarm(
     val id: Int,
     val hour: Int,
@@ -45,10 +55,16 @@ data class Alarm(
         return now + 86_400_000L
     }
 
-    fun repeatText(): String = when {
-        days.isEmpty() -> "Sekali"
-        days.size == 7 -> "Setiap hari"
-        else -> days.sorted().joinToString(", ") { DAY_SHORT[it - 1] }
+    fun displayTime(is24h: Boolean): String =
+        formatClock(hour, minute, is24h) + if (is24h) "" else " " + ampm(hour)
+
+    /** Label ulang singkat dalam bahasa Jepang, atau null kalau hari dipilih satu per satu. */
+    fun repeatShort(): String? = when {
+        days.isEmpty() -> "一回"
+        days.size == 7 -> "毎日"
+        days == setOf(1, 2, 3, 4, 5) -> "平日"
+        days == setOf(6, 7) -> "週末"
+        else -> null
     }
 }
 
@@ -70,9 +86,9 @@ fun dayWord(trigger: Long): String {
     val date = Instant.ofEpochMilli(trigger).atZone(zone).toLocalDate()
     val today = LocalDate.now(zone)
     return when (date) {
-        today -> "Hari ini"
-        today.plusDays(1) -> "Besok"
-        else -> DAY_SHORT[date.dayOfWeek.value - 1]
+        today -> "今日 Hari ini"
+        today.plusDays(1) -> "明日 Besok"
+        else -> DAY_JP[date.dayOfWeek.value - 1] + "曜日 " + DAY_SHORT[date.dayOfWeek.value - 1]
     }
 }
 
@@ -91,7 +107,7 @@ object AlarmStore {
         if (!p.contains(KEY_ALARMS)) {
             // Contoh awal, mati secara bawaan, supaya daftar tidak kosong saat pertama dibuka.
             val sample = Alarm(
-                id = 1, hour = 6, minute = 0, label = "Contoh: bangun pagi",
+                id = 1, hour = 6, minute = 0, label = "Contoh: 朝活 (bangun pagi)",
                 days = (1..7).toSet(), enabled = false,
             )
             p.edit().putString(KEY_ALARMS, encode(listOf(sample))).putInt(KEY_NEXT_ID, 2).apply()
@@ -122,6 +138,12 @@ object AlarmStore {
         val id = p.getInt(KEY_NEXT_ID, 2)
         p.edit().putInt(KEY_NEXT_ID, id + 1).apply()
         return id
+    }
+
+    fun is24h(ctx: Context): Boolean = prefs(ctx).getBoolean("use_24h", true)
+
+    fun setIs24h(ctx: Context, value: Boolean) {
+        prefs(ctx).edit().putBoolean("use_24h", value).apply()
     }
 
     fun snoozeMinutes(ctx: Context): Int = prefs(ctx).getInt(KEY_SNOOZE, 5)

@@ -27,10 +27,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -62,7 +62,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -105,6 +108,7 @@ fun AlarmApp() {
     var alarms by remember { mutableStateOf(AlarmStore.all(ctx)) }
     var editing by remember { mutableStateOf<Alarm?>(null) }
     var snoozeMin by remember { mutableIntStateOf(AlarmStore.snoozeMinutes(ctx)) }
+    var is24h by remember { mutableStateOf(AlarmStore.is24h(ctx)) }
     var fsiOk by remember { mutableStateOf(canUseFullScreen(ctx)) }
 
     val owner = LocalLifecycleOwner.current
@@ -149,6 +153,7 @@ fun AlarmApp() {
             ListScreen(
                 alarms = alarms,
                 snoozeMin = snoozeMin,
+                is24h = is24h,
                 fsiOk = fsiOk,
                 onNew = {
                     editing = Alarm(id = -1, hour = 6, minute = 0, days = emptySet())
@@ -165,6 +170,10 @@ fun AlarmApp() {
                     snoozeMin = it
                     AlarmStore.setSnoozeMinutes(ctx, it)
                 },
+                onSet24h = {
+                    is24h = it
+                    AlarmStore.setIs24h(ctx, it)
+                },
                 onOpenFsiSettings = {
                     if (Build.VERSION.SDK_INT >= 34) {
                         ctx.startActivity(
@@ -179,6 +188,7 @@ fun AlarmApp() {
         } else {
             EditorScreen(
                 initial = current,
+                is24h = is24h,
                 onSave = { a ->
                     val id = if (a.id < 0) AlarmStore.nextId(ctx) else a.id
                     val saved = a.copy(id = id, enabled = true, snoozeUntil = 0L)
@@ -206,32 +216,38 @@ fun AlarmApp() {
 fun ListScreen(
     alarms: List<Alarm>,
     snoozeMin: Int,
+    is24h: Boolean,
     fsiOk: Boolean,
     onNew: () -> Unit,
     onEdit: (Alarm) -> Unit,
     onToggle: (Alarm, Boolean) -> Unit,
     onSnooze: (Int) -> Unit,
+    onSet24h: (Boolean) -> Unit,
     onOpenFsiSettings: () -> Unit,
 ) {
     val c = Hikari.c
+    val phrase = remember { phraseOfToday() }
+    val snoozeOptions = listOf(5, 10, 15)
     LazyColumn(
         Modifier.widthIn(max = 560.dp).fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("目覚まし", color = c.accent, fontSize = 12.sp, letterSpacing = 2.sp)
-                Text("Alarm Hikari", color = c.fg, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-                Muted("Atur jam sendiri, lalu pakai file suara anime milikmu sebagai nada alarm.", 15.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(horizontal = 4.dp)) {
+                Text("目覚まし", color = c.accent, fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 3.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                    Text("Alarm Hikari", color = c.fg, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                    Text("光", color = c.accent, fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 28.sp)
+                }
             }
         }
-        item { ClockBlock(alarms) }
-        item { HButton("Alarm baru", onNew, Modifier.fillMaxWidth(), primary = true) }
+        item { HeroCard(alarms, is24h) }
+        item { HButton("Alarm baru", onNew, Modifier.fillMaxWidth(), primary = true, jp = "新規", height = 56.dp) }
         if (!fsiOk) {
             item {
                 Panel {
-                    H2("Izinkan layar alarm di lock screen")
+                    SectionTitle("許可", "Izinkan layar alarm di lock screen")
                     Muted("Tanpa izin ini, alarm tetap bunyi tapi layar Matikan/Tunda tidak muncul otomatis saat HP terkunci.")
                     HButton("Buka pengaturan", onOpenFsiSettings, Modifier.fillMaxWidth())
                 }
@@ -239,39 +255,52 @@ fun ListScreen(
         }
         item {
             Panel {
-                H2("Alarm kamu")
+                SectionTitle("アラーム一覧", "Alarm kamu")
                 if (alarms.isEmpty()) {
-                    Muted("Belum ada alarm. Tekan Alarm baru untuk membuat yang pertama.", 15.sp)
+                    Muted("アラームがありません。Tekan Alarm baru untuk membuat yang pertama.", 15.sp)
                 } else {
                     alarms.forEachIndexed { i, a ->
                         if (i > 0) HorizontalDivider(color = c.line)
-                        AlarmRow(a, onClick = { onEdit(a) }, onToggle = { onToggle(a, it) })
+                        AlarmRow(a, is24h, onClick = { onEdit(a) }, onToggle = { onToggle(a, it) })
                     }
                 }
             }
         }
         item {
             Panel {
-                H2("Lama tunda")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(5, 10, 15).forEach { m ->
-                        val on = m == snoozeMin
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (on) c.accent else c.bg)
-                                .border(1.dp, if (on) c.accent else c.line, RoundedCornerShape(10.dp))
-                                .clickable { onSnooze(m) }
-                                .padding(vertical = 12.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                "$m menit",
-                                color = if (on) c.accentFg else c.fg,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 14.sp,
-                            )
+                SectionTitle("今日のことば", "Kata hari ini")
+                Text(phrase.jp, color = c.fg, fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 34.sp)
+                Text(phrase.romaji, color = c.accent, fontSize = 13.sp, fontStyle = FontStyle.Italic)
+                Muted(phrase.id, 15.sp)
+            }
+        }
+        item {
+            Panel {
+                SectionTitle("設定", "Pengaturan")
+                Cap("スヌーズ · Lama tunda")
+                SegRow(
+                    snoozeOptions.map { "${it}分" to "$it menit" },
+                    snoozeOptions.indexOf(snoozeMin).coerceAtLeast(0),
+                ) { onSnooze(snoozeOptions[it]) }
+                Cap("表示形式 · Format jam")
+                SegRow(listOf("24時間" to "24 jam", "12時間" to "12 jam (午前/午後)"), if (is24h) 0 else 1) {
+                    onSet24h(it == 0)
+                }
+            }
+        }
+        item {
+            Panel {
+                SectionTitle("用語集", "Kamus mini")
+                GLOSSARY.forEachIndexed { i, t ->
+                    if (i > 0) HorizontalDivider(color = c.line)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            t.jp, color = c.accent, fontFamily = Mincho, fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp, modifier = Modifier.width(92.dp),
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(t.id, color = c.fg, fontSize = 15.sp)
+                            Muted(t.romaji, 12.sp)
                         }
                     }
                 }
@@ -282,40 +311,60 @@ fun ListScreen(
                 "Alarm tetap bunyi walau aplikasi ditutup dan setelah HP restart. Beberapa HP punya penghemat baterai " +
                     "yang mematikan aplikasi di latar belakang. Kalau alarm tidak bunyi, izinkan Alarm Hikari " +
                     "berjalan tanpa pembatasan baterai.",
+                modifier = Modifier.padding(horizontal = 4.dp),
             )
         }
     }
 }
 
 @Composable
-private fun AlarmRow(a: Alarm, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+private fun AlarmRow(a: Alarm, is24h: Boolean, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
     val c = Hikari.c
-    val meta = buildString {
-        append(a.repeatText())
-        append(" · ")
-        append(
-            when {
-                !a.enabled -> "Mati"
-                a.snoozeUntil > System.currentTimeMillis() -> {
-                    val t = Instant.ofEpochMilli(a.snoozeUntil).atZone(ZoneId.systemDefault())
-                    "Ditunda sampai " + String.format(Locale.US, "%02d:%02d", t.hour, t.minute)
-                }
-                else -> dayWord(a.nextTrigger())
-            }
-        )
+    val status = when {
+        !a.enabled -> "オフ Mati"
+        a.snoozeUntil > System.currentTimeMillis() -> {
+            val t = Instant.ofEpochMilli(a.snoozeUntil).atZone(ZoneId.systemDefault())
+            "スヌーズ中 " + formatClock(t.hour, t.minute, is24h)
+        }
+        else -> dayWord(a.nextTrigger())
     }
+    val meta = listOfNotNull(a.repeatShort(), status).joinToString(" · ")
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(a.timeText, color = if (a.enabled) c.fg else c.muted, style = tnumStyle(32.sp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(
+                    formatClock(a.hour, a.minute, is24h),
+                    color = if (a.enabled) c.fg else c.muted,
+                    style = tnumStyle(34.sp),
+                )
+                if (!is24h) {
+                    Text(
+                        ampm(a.hour), color = c.muted, fontFamily = Mincho, fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp, modifier = Modifier.padding(start = 5.dp, bottom = 5.dp),
+                    )
+                }
+            }
             Text(
                 a.label.ifBlank { "Tanpa nama" },
                 color = c.fg, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                DAY_JP.forEachIndexed { i, d ->
+                    val on = (i + 1) in a.days
+                    Text(
+                        d,
+                        color = if (on) c.accent else c.muted.copy(alpha = 0.4f),
+                        fontFamily = Mincho,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
+                        fontSize = 14.sp,
+                    )
+                }
+            }
             Muted(meta)
         }
         HSwitch(a.enabled, onToggle)
@@ -323,7 +372,7 @@ private fun AlarmRow(a: Alarm, onClick: () -> Unit, onToggle: (Boolean) -> Unit)
 }
 
 @Composable
-private fun ClockBlock(alarms: List<Alarm>) {
+private fun HeroCard(alarms: List<Alarm>, is24h: Boolean) {
     val c = Hikari.c
     var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -333,33 +382,55 @@ private fun ClockBlock(alarms: List<Alarm>) {
         }
     }
     val dt = LocalDateTime.ofInstant(Instant.ofEpochMilli(nowMs), ZoneId.systemDefault())
-    val fmt = remember { DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale("id", "ID")) }
+    val jpFmt = remember { DateTimeFormatter.ofPattern("yyyy年M月d日 EEEE", Locale.JAPAN) }
+    val idFmt = remember { DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale("id", "ID")) }
     val next = alarms.filter { it.enabled }.minOfOrNull { it.nextTrigger(nowMs) }
+    val (hello, helloId) = greetingJp(dt.hour)
+    val shape = RoundedCornerShape(30.dp)
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(String.format(Locale.US, "%02d:%02d", dt.hour, dt.minute), color = c.fg, style = tnumStyle(76.sp))
-            Text(
-                String.format(Locale.US, ":%02d", dt.second),
-                color = c.muted,
-                style = tnumStyle(28.sp, FontWeight.Medium),
-                modifier = Modifier.padding(start = 4.dp, bottom = 10.dp),
-            )
-        }
-        Muted(dt.format(fmt), 15.sp)
-        Row(
-            Modifier
-                .clip(RoundedCornerShape(50))
-                .background(c.accentSoft)
-                .padding(horizontal = 14.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(c.accent))
-            Spacer(Modifier.width(8.dp))
-            Text(
-                if (next != null) "Alarm berikutnya dalam ${fmtDuration(next - nowMs)}" else "Belum ada alarm aktif",
-                color = c.fg, fontSize = 14.sp,
-            )
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(c.heroA, c.heroB)))
+    ) {
+        Seigaiha(Modifier.matchParentSize())
+        SunBadge(Modifier.align(Alignment.TopEnd).padding(18.dp), 48.dp)
+        Column(Modifier.padding(horizontal = 22.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                Text(hello, color = c.heroFg, fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text(helloId, color = c.heroMuted, fontSize = 13.sp, modifier = Modifier.padding(bottom = 2.dp))
+            }
+            Row(verticalAlignment = Alignment.Bottom) {
+                Text(formatClock(dt.hour, dt.minute, is24h), color = c.heroFg, style = tnumStyle(72.sp))
+                Column(Modifier.padding(start = 6.dp, bottom = 10.dp)) {
+                    Text(
+                        String.format(Locale.US, ":%02d", dt.second),
+                        color = c.heroMuted, style = tnumStyle(24.sp, FontWeight.Medium),
+                    )
+                    if (!is24h) {
+                        Text(ampm(dt.hour), color = c.heroFg, fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    }
+                }
+            }
+            Text(dt.format(jpFmt), color = c.heroFg, fontFamily = Mincho, fontSize = 17.sp)
+            Text(dt.format(idFmt), color = c.heroMuted, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.12f))
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(c.accent))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (next != null) "次のアラーム · dalam ${fmtDuration(next - nowMs)}"
+                    else "アラームなし · Belum ada alarm aktif",
+                    color = c.heroFg, fontSize = 14.sp,
+                )
+            }
         }
     }
 }
@@ -368,13 +439,14 @@ private fun ClockBlock(alarms: List<Alarm>) {
 @Composable
 fun EditorScreen(
     initial: Alarm,
+    is24h: Boolean,
     onSave: (Alarm) -> Unit,
     onDelete: (() -> Unit)?,
     onCancel: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val c = Hikari.c
-    val tps = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
+    val tps = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = is24h)
     var label by remember { mutableStateOf(initial.label) }
     var days by remember { mutableStateOf(initial.days) }
     var soundUri by remember { mutableStateOf(initial.soundUri) }
@@ -403,27 +475,33 @@ fun EditorScreen(
             .fillMaxWidth()
             .fillMaxHeight()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 24.dp),
+            .padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Text(
-            if (onDelete == null) "Alarm baru" else "Ubah alarm",
-            color = c.fg, fontSize = 26.sp, fontWeight = FontWeight.Bold,
-        )
+        Column(Modifier.padding(horizontal = 4.dp)) {
+            Text(
+                if (onDelete == null) "新規アラーム" else "アラームを編集",
+                color = c.accent, fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 14.sp, letterSpacing = 2.sp,
+            )
+            Text(
+                if (onDelete == null) "Alarm baru" else "Ubah alarm",
+                color = c.fg, fontSize = 28.sp, fontWeight = FontWeight.Bold,
+            )
+        }
 
         Panel {
-            Cap("Jam")
+            SectionTitle("時刻", "Jam")
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 TimeInput(state = tps)
             }
-            Cap("Nama alarm (opsional)")
+            Cap("ラベル · Nama alarm (opsional)")
             OutlinedTextField(
                 value = label,
                 onValueChange = { label = it.take(40) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 placeholder = { Text("Bangun pagi, kuliah, praktikum", color = c.muted) },
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = c.accent,
                     unfocusedBorderColor = c.line,
@@ -434,29 +512,30 @@ fun EditorScreen(
                     unfocusedContainerColor = c.bg,
                 ),
             )
-            Cap("Ulangi")
+            Cap("繰り返し · Ulangi")
             DayRow(days) { days = it }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HButton("Sekali", { days = emptySet() }, Modifier.weight(1f), compact = true, height = 36.dp)
-                HButton("Hari kerja", { days = (1..5).toSet() }, Modifier.weight(1f), compact = true, height = 36.dp)
-                HButton("Setiap hari", { days = (1..7).toSet() }, Modifier.weight(1f), compact = true, height = 36.dp)
+                HButton("Sekali", { days = emptySet() }, Modifier.weight(1f), compact = true, jp = "一回", height = 38.dp)
+                HButton("Kerja", { days = (1..5).toSet() }, Modifier.weight(1f), compact = true, jp = "平日", height = 38.dp)
+                HButton("Harian", { days = (1..7).toSet() }, Modifier.weight(1f), compact = true, jp = "毎日", height = 38.dp)
             }
             Muted("Tanpa hari yang dipilih, alarm berbunyi sekali saja lalu mati.")
         }
 
         Panel {
-            H2("Nada alarm")
+            SectionTitle("サウンド", "Nada alarm")
             Text(
                 soundName ?: "Nada alarm bawaan HP",
                 color = c.fg, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HButton("Pilih file suara", { picker.launch(arrayOf("audio/*")) }, Modifier.weight(1f), compact = true)
+                HButton("Pilih file", { picker.launch(arrayOf("audio/*")) }, Modifier.weight(1f), compact = true, jp = "選ぶ")
                 HButton(
-                    if (preview.playing) "Hentikan" else "Coba bunyikan",
+                    if (preview.playing) "Hentikan" else "Coba",
                     { preview.toggle(soundUri) },
                     Modifier.weight(1f),
                     compact = true,
+                    jp = if (preview.playing) "停止" else "試聴",
                 )
             }
             if (soundUri != null) {
@@ -470,13 +549,13 @@ fun EditorScreen(
         }
 
         Panel {
-            SwitchRow("Getar", "Getar bersamaan dengan suara", vibrate) { vibrate = it }
+            SwitchRow("バイブ", "Getar", "Getar bersamaan dengan suara", vibrate) { vibrate = it }
             HorizontalDivider(color = c.line)
-            SwitchRow("Volume naik perlahan", "Mulai pelan, penuh dalam 30 detik", fadeIn) { fadeIn = it }
+            SwitchRow("フェードイン", "Volume naik perlahan", "Mulai pelan, penuh dalam 30 detik", fadeIn) { fadeIn = it }
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HButton("Batal", onCancel, Modifier.weight(1f))
+            HButton("Batal", onCancel, Modifier.weight(1f), jp = "戻る")
             HButton("Simpan", {
                 preview.stop()
                 onSave(
@@ -491,16 +570,16 @@ fun EditorScreen(
                         fadeIn = fadeIn,
                     )
                 )
-            }, Modifier.weight(1f), primary = true)
+            }, Modifier.weight(1f), primary = true, jp = "保存")
         }
         if (onDelete != null) {
-            HButton("Hapus alarm", onDelete, Modifier.fillMaxWidth(), danger = true)
+            HButton("Hapus alarm", onDelete, Modifier.fillMaxWidth(), danger = true, jp = "削除")
         }
     }
 }
 
 @Composable
-private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(jp: String, title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val c = Hikari.c
     Row(
         Modifier.fillMaxWidth(),
@@ -508,7 +587,10 @@ private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (B
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, color = c.fg, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                Text(jp, color = c.accent, fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(title, color = c.fg, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            }
             Muted(sub)
         }
         HSwitch(checked, onChange)
@@ -518,26 +600,30 @@ private fun SwitchRow(title: String, sub: String, checked: Boolean, onChange: (B
 @Composable
 private fun DayRow(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
     val c = Hikari.c
+    val shape = RoundedCornerShape(12.dp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         DAY_SHORT.forEachIndexed { i, name ->
             val d = i + 1
             val on = d in days
-            Box(
+            Column(
                 Modifier
                     .weight(1f)
-                    .aspectRatio(1f)
-                    .clip(CircleShape)
+                    .clip(shape)
                     .background(if (on) c.accent else c.bg)
-                    .border(1.dp, if (on) c.accent else c.line, CircleShape)
-                    .clickable { onChange(if (on) days - d else days + d) },
-                contentAlignment = Alignment.Center,
+                    .border(1.dp, if (on) c.accent else c.line, shape)
+                    .clickable { onChange(if (on) days - d else days + d) }
+                    .padding(vertical = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    name,
+                    DAY_JP[i],
                     color = if (on) c.accentFg else c.fg,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
+                    fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                )
+                Text(
+                    name,
+                    color = if (on) c.accentFg.copy(alpha = 0.9f) else c.muted,
+                    fontSize = 9.sp, maxLines = 1,
                 )
             }
         }

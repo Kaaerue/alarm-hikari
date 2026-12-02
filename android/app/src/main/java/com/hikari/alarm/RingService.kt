@@ -208,7 +208,7 @@ class RingService : Service() {
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_alarm)
             .setContentTitle(a.label.ifBlank { "Alarm" })
-            .setContentText(a.timeText)
+            .setContentText(a.displayTime(AlarmStore.is24h(this)))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -216,8 +216,8 @@ class RingService : Service() {
             .setAutoCancel(false)
             .setFullScreenIntent(ring, true)
             .setContentIntent(ring)
-            .addAction(0, "Tunda $minutes menit", snooze)
-            .addAction(0, "Matikan", stop)
+            .addAction(0, "スヌーズ · Tunda $minutes menit", snooze)
+            .addAction(0, "止める · Matikan", stop)
             .build()
     }
 }

@@ -11,7 +11,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-/** Palet yang sama dengan versi web: indigo gelap/terang dengan aksen pink. */
+/** Palet: indigo malam dengan aksen merah muda (sakura) dan kartu hero biru tua. */
 @Immutable
 class HikariPalette(
     val bg: Color,
@@ -23,6 +23,10 @@ class HikariPalette(
     val accentFg: Color,
     val accentSoft: Color,
     val danger: Color,
+    val heroA: Color,
+    val heroB: Color,
+    val heroFg: Color,
+    val heroMuted: Color,
 )
 
 val LightPalette = HikariPalette(
@@ -35,6 +39,10 @@ val LightPalette = HikariPalette(
     accentFg = Color(0xFFFFFFFF),
     accentSoft = Color(0xFFFCE3EB),
     danger = Color(0xFFC62F3F),
+    heroA = Color(0xFF1A1F3D),
+    heroB = Color(0xFF353C7A),
+    heroFg = Color(0xFFF4F5FF),
+    heroMuted = Color(0xFFB4BBE6),
 )
 
 val DarkPalette = HikariPalette(
@@ -47,6 +55,10 @@ val DarkPalette = HikariPalette(
     accentFg = Color(0xFF1A0A12),
     accentSoft = Color(0xFF3A1C33),
     danger = Color(0xFFFF8A94),
+    heroA = Color(0xFF232A66),
+    heroB = Color(0xFF3F4696),
+    heroFg = Color(0xFFF4F5FF),
+    heroMuted = Color(0xFFB4BBE6),
 )
 
 val LocalPalette = staticCompositionLocalOf { LightPalette }
