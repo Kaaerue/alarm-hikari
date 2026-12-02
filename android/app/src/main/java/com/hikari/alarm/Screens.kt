@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import dev.chrisbanes.haze.*
-import dev.chrisbanes.haze.blur.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,11 +59,10 @@ import java.util.Locale
 
 /* ---------------- navigasi bawah ---------------- */
 
-/** Bar navigasi melayang berbentuk kapsul, dengan latar belakang yang di-blur (Haze). */
+/** Bar navigasi melayang berbentuk kapsul dengan latar kaca transparan. */
 @Composable
 fun BottomBar(
     selected: Int,
-    hazeState: HazeState,
     modifier: Modifier = Modifier,
     onSelect: (Int) -> Unit,
 ) {
@@ -79,11 +76,7 @@ fun BottomBar(
             .fillMaxWidth()
             .widthIn(max = 420.dp)
             .clip(capsule)
-            .hazeBlur(
-                input = HazeInput.Backdrop(hazeState),
-                style = HazeMaterials.thin(),
-            )
-            .background(c.surface.copy(alpha = 0.55f))
+            .background(c.surface.copy(alpha = 0.72f))
             .border(1.dp, Color.White.copy(alpha = 0.18f), capsule)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,

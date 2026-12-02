@@ -76,8 +76,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import dev.chrisbanes.haze.*
-import dev.chrisbanes.haze.blur.*
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDateTime
@@ -165,7 +163,6 @@ fun AlarmApp(themeMode: Int, onThemeMode: (Int) -> Unit) {
         Toast.makeText(ctx, "Alarm berbunyi dalam ${fmtDuration(ms)}", Toast.LENGTH_SHORT).show()
     }
 
-    val hazeState = rememberHazeState()
     Box(
         Modifier
             .fillMaxSize()
@@ -173,7 +170,7 @@ fun AlarmApp(themeMode: Int, onThemeMode: (Int) -> Unit) {
             .windowInsetsPadding(WindowInsets.systemBars)
             .imePadding(),
     ) {
-        Box(Modifier.fillMaxSize().hazeSource(hazeState), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             val current = editing
             if (current != null) {
                 EditorScreen(
@@ -248,7 +245,7 @@ fun AlarmApp(themeMode: Int, onThemeMode: (Int) -> Unit) {
             }
         }
         if (editing == null) {
-            BottomBar(tab, hazeState, Modifier.align(Alignment.BottomCenter)) { tab = it }
+            BottomBar(tab, Modifier.align(Alignment.BottomCenter)) { tab = it }
         }
     }
 }
