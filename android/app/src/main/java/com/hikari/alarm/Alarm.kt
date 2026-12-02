@@ -140,6 +140,26 @@ object AlarmStore {
         return id
     }
 
+    fun int(ctx: Context, key: String, def: Int): Int = prefs(ctx).getInt(key, def)
+
+    fun putInt(ctx: Context, key: String, v: Int) {
+        prefs(ctx).edit().putInt(key, v).apply()
+    }
+
+    fun bool(ctx: Context, key: String, def: Boolean): Boolean = prefs(ctx).getBoolean(key, def)
+
+    fun putBool(ctx: Context, key: String, v: Boolean) {
+        prefs(ctx).edit().putBoolean(key, v).apply()
+    }
+
+    fun str(ctx: Context, key: String): String? = prefs(ctx).getString(key, null)
+
+    fun putStr(ctx: Context, key: String, v: String?) {
+        val e = prefs(ctx).edit()
+        if (v == null) e.remove(key) else e.putString(key, v)
+        e.apply()
+    }
+
     fun is24h(ctx: Context): Boolean = prefs(ctx).getBoolean("use_24h", true)
 
     fun setIs24h(ctx: Context, value: Boolean) {
@@ -196,4 +216,15 @@ object AlarmStore {
     } catch (e: Exception) {
         emptyList()
     }
+}
+
+/** Kunci pengaturan. */
+object Pref {
+    const val THEME = "theme_mode" // 0 ikuti sistem, 1 terang, 2 gelap
+    const val TIMEOUT = "ring_timeout_min"
+    const val FADE = "fade_seconds"
+    const val DEF_VIBRATE = "def_vibrate"
+    const val DEF_FADE = "def_fade"
+    const val DEF_SOUND_URI = "def_sound_uri"
+    const val DEF_SOUND_NAME = "def_sound_name"
 }

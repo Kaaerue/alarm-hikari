@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +13,7 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -85,15 +87,33 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { HikariTheme { AlarmApp() } }
+        setContent {
+            var mode by remember { mutableIntStateOf(AlarmStore.int(this@MainActivity, Pref.THEME, 0)) }
+            val dark = resolveDark(mode)
+            DisposableEffect(dark) {
+                val style = if (dark) SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                else SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                this@MainActivity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                onDispose { }
+            }
+            HikariTheme(dark) {
+                AlarmApp(
+                    themeMode = mode,
+                    onThemeMode = {
+                        mode = it
+                        AlarmStore.putInt(this@MainActivity, Pref.THEME, it)
+                    },
+                )
+            }
+        }
     }
 }
 
-private fun canUseFullScreen(ctx: Context): Boolean =
+fun canUseFullScreen(ctx: Context): Boolean =
     Build.VERSION.SDK_INT < 34 ||
         ctx.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
 
-private fun displayName(ctx: Context, uri: Uri): String? = try {
+fun displayName(ctx: Context, uri: Uri): String? = try {
     ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
         if (it.moveToFirst()) it.getString(0) else null
     }
@@ -102,12 +122,13 @@ private fun displayName(ctx: Context, uri: Uri): String? = try {
 }
 
 @Composable
-fun AlarmApp() {
+fun AlarmApp(themeMode: Int, onThemeMode: (Int) -> Unit) {
     val ctx = LocalContext.current
     val c = Hikari.c
     var alarms by remember { mutableStateOf(AlarmStore.all(ctx)) }
+    var history by remember { mutableStateOf(HistoryStore.all(ctx)) }
     var editing by remember { mutableStateOf<Alarm?>(null) }
-    var snoozeMin by remember { mutableIntStateOf(AlarmStore.snoozeMinutes(ctx)) }
+    var tab by remember { mutableIntStateOf(0) }
     var is24h by remember { mutableStateOf(AlarmStore.is24h(ctx)) }
     var fsiOk by remember { mutableStateOf(canUseFullScreen(ctx)) }
 
@@ -116,6 +137,7 @@ fun AlarmApp() {
         val obs = LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_RESUME) {
                 alarms = AlarmStore.all(ctx)
+                history = HistoryStore.all(ctx)
                 fsiOk = canUseFullScreen(ctx)
             }
         }
@@ -134,100 +156,110 @@ fun AlarmApp() {
     }
 
     BackHandler(enabled = editing != null) { editing = null }
+    BackHandler(enabled = editing == null && tab != 0) { tab = 0 }
 
     fun toast(a: Alarm) {
         val ms = a.nextTrigger() - System.currentTimeMillis()
         Toast.makeText(ctx, "Alarm berbunyi dalam ${fmtDuration(ms)}", Toast.LENGTH_SHORT).show()
     }
 
-    Box(
+    Column(
         Modifier
             .fillMaxSize()
             .background(c.bg)
             .windowInsetsPadding(WindowInsets.systemBars)
             .imePadding(),
-        contentAlignment = Alignment.TopCenter,
     ) {
-        val current = editing
-        if (current == null) {
-            ListScreen(
-                alarms = alarms,
-                snoozeMin = snoozeMin,
-                is24h = is24h,
-                fsiOk = fsiOk,
-                onNew = {
-                    editing = Alarm(id = -1, hour = 6, minute = 0, days = emptySet())
-                },
-                onEdit = { editing = it },
-                onToggle = { a, on ->
-                    val u = a.copy(enabled = on, snoozeUntil = 0L)
-                    AlarmStore.upsert(ctx, u)
-                    Scheduler.schedule(ctx, u)
-                    alarms = AlarmStore.all(ctx)
-                    if (on) toast(u)
-                },
-                onSnooze = {
-                    snoozeMin = it
-                    AlarmStore.setSnoozeMinutes(ctx, it)
-                },
-                onSet24h = {
-                    is24h = it
-                    AlarmStore.setIs24h(ctx, it)
-                },
-                onOpenFsiSettings = {
-                    if (Build.VERSION.SDK_INT >= 34) {
-                        ctx.startActivity(
-                            Intent(
-                                Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                                Uri.parse("package:${ctx.packageName}"),
-                            )
-                        )
-                    }
-                },
-            )
-        } else {
-            EditorScreen(
-                initial = current,
-                is24h = is24h,
-                onSave = { a ->
-                    val id = if (a.id < 0) AlarmStore.nextId(ctx) else a.id
-                    val saved = a.copy(id = id, enabled = true, snoozeUntil = 0L)
-                    AlarmStore.upsert(ctx, saved)
-                    Scheduler.schedule(ctx, saved)
-                    alarms = AlarmStore.all(ctx)
-                    editing = null
-                    toast(saved)
-                },
-                onDelete = if (current.id >= 0) {
-                    {
-                        Scheduler.cancel(ctx, current.id)
-                        AlarmStore.remove(ctx, current.id)
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            val current = editing
+            if (current != null) {
+                EditorScreen(
+                    initial = current,
+                    is24h = is24h,
+                    onSave = { a ->
+                        val id = if (a.id < 0) AlarmStore.nextId(ctx) else a.id
+                        val saved = a.copy(id = id, enabled = true, snoozeUntil = 0L)
+                        AlarmStore.upsert(ctx, saved)
+                        Scheduler.schedule(ctx, saved)
                         alarms = AlarmStore.all(ctx)
                         editing = null
-                    }
-                } else null,
-                onCancel = { editing = null },
-            )
+                        toast(saved)
+                    },
+                    onDelete = if (current.id >= 0) {
+                        {
+                            Scheduler.cancel(ctx, current.id)
+                            AlarmStore.remove(ctx, current.id)
+                            alarms = AlarmStore.all(ctx)
+                            editing = null
+                        }
+                    } else null,
+                    onCancel = { editing = null },
+                )
+            } else when (tab) {
+                1 -> DashboardScreen(alarms, history, is24h)
+                2 -> SettingsScreen(
+                    is24h = is24h,
+                    onSet24h = {
+                        is24h = it
+                        AlarmStore.setIs24h(ctx, it)
+                    },
+                    themeMode = themeMode,
+                    onThemeMode = onThemeMode,
+                    onClearHistory = {
+                        HistoryStore.clear(ctx)
+                        history = emptyList()
+                    },
+                )
+                else -> ListScreen(
+                    alarms = alarms,
+                    is24h = is24h,
+                    fsiOk = fsiOk,
+                    onNew = {
+                        editing = Alarm(
+                            id = -1, hour = 6, minute = 0, days = emptySet(),
+                            vibrate = AlarmStore.bool(ctx, Pref.DEF_VIBRATE, true),
+                            fadeIn = AlarmStore.bool(ctx, Pref.DEF_FADE, true),
+                            soundUri = AlarmStore.str(ctx, Pref.DEF_SOUND_URI),
+                            soundName = AlarmStore.str(ctx, Pref.DEF_SOUND_NAME),
+                        )
+                    },
+                    onEdit = { editing = it },
+                    onToggle = { a, on ->
+                        val u = a.copy(enabled = on, snoozeUntil = 0L)
+                        AlarmStore.upsert(ctx, u)
+                        Scheduler.schedule(ctx, u)
+                        alarms = AlarmStore.all(ctx)
+                        if (on) toast(u)
+                    },
+                    onOpenFsiSettings = {
+                        if (Build.VERSION.SDK_INT >= 34) {
+                            ctx.startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                                    Uri.parse("package:${ctx.packageName}"),
+                                )
+                            )
+                        }
+                    },
+                )
+            }
         }
+        if (editing == null) BottomBar(tab) { tab = it }
     }
 }
 
 @Composable
 fun ListScreen(
     alarms: List<Alarm>,
-    snoozeMin: Int,
     is24h: Boolean,
     fsiOk: Boolean,
     onNew: () -> Unit,
     onEdit: (Alarm) -> Unit,
     onToggle: (Alarm, Boolean) -> Unit,
-    onSnooze: (Int) -> Unit,
-    onSet24h: (Boolean) -> Unit,
     onOpenFsiSettings: () -> Unit,
 ) {
     val c = Hikari.c
     val phrase = remember { phraseOfToday() }
-    val snoozeOptions = listOf(5, 10, 15)
     LazyColumn(
         Modifier.widthIn(max = 560.dp).fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
@@ -272,38 +304,6 @@ fun ListScreen(
                 Text(phrase.jp, color = c.fg, fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 34.sp)
                 Text(phrase.romaji, color = c.accent, fontSize = 13.sp, fontStyle = FontStyle.Italic)
                 Muted(phrase.id, 15.sp)
-            }
-        }
-        item {
-            Panel {
-                SectionTitle("設定", "Pengaturan")
-                Cap("スヌーズ · Lama tunda")
-                SegRow(
-                    snoozeOptions.map { "${it}分" to "$it menit" },
-                    snoozeOptions.indexOf(snoozeMin).coerceAtLeast(0),
-                ) { onSnooze(snoozeOptions[it]) }
-                Cap("表示形式 · Format jam")
-                SegRow(listOf("24時間" to "24 jam", "12時間" to "12 jam (午前/午後)"), if (is24h) 0 else 1) {
-                    onSet24h(it == 0)
-                }
-            }
-        }
-        item {
-            Panel {
-                SectionTitle("用語集", "Kamus mini")
-                GLOSSARY.forEachIndexed { i, t ->
-                    if (i > 0) HorizontalDivider(color = c.line)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            t.jp, color = c.accent, fontFamily = Mincho, fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp, modifier = Modifier.width(92.dp),
-                        )
-                        Column(Modifier.weight(1f)) {
-                            Text(t.id, color = c.fg, fontSize = 15.sp)
-                            Muted(t.romaji, 12.sp)
-                        }
-                    }
-                }
             }
         }
         item {

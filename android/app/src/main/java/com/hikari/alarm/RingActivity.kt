@@ -95,7 +95,7 @@ class RingActivity : ComponentActivity() {
         val snoozeMin = AlarmStore.snoozeMinutes(this)
 
         setContent {
-            HikariTheme {
+            HikariTheme(resolveDark(AlarmStore.int(this@RingActivity, Pref.THEME, 0))) {
                 RingScreen(
                     time = formatClock(hour, minute, is24h),
                     ampmText = if (is24h) null else ampm(hour),

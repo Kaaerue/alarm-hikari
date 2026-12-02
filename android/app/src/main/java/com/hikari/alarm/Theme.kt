@@ -70,9 +70,16 @@ object Hikari {
         get() = LocalPalette.current
 }
 
+/** 0 = ikuti sistem, 1 = terang, 2 = gelap. */
 @Composable
-fun HikariTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun resolveDark(mode: Int): Boolean = when (mode) {
+    1 -> false
+    2 -> true
+    else -> isSystemInDarkTheme()
+}
+
+@Composable
+fun HikariTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val p = if (dark) DarkPalette else LightPalette
     val scheme = if (dark) {
         darkColorScheme(

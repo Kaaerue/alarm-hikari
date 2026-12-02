@@ -29,9 +29,7 @@ class RingService : Service() {
 
         private const val CHANNEL = "ring"
         private const val NOTIF_ID = 42
-        private const val RING_TIMEOUT_MS = 10 * 60_000L
         private const val FADE_STEP_MS = 500L
-        private const val FADE_STEPS = 60 // 30 detik sampai volume penuh
 
         @Volatile
         var ringing = false
@@ -48,9 +46,10 @@ class RingService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var player: MediaPlayer? = null
     private var currentId = -1
+    private var ringStart = 0L
     private var volume = 1f
     private var fadeRunnable: Runnable? = null
-    private val timeoutRunnable = Runnable { dismiss(snooze = false) }
+    private val timeoutRunnable = Runnable { dismiss(snooze = false, missed = true) }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -76,6 +75,7 @@ class RingService : Service() {
         stopPlayback()
         ringing = true
         currentId = id
+        ringStart = System.currentTimeMillis()
         startForegroundCompat(buildNotification(alarm))
 
         // Alarm sekali dimatikan, alarm berulang dijadwalkan ke kemunculan berikutnya.
@@ -86,7 +86,7 @@ class RingService : Service() {
         startSound(alarm)
         if (alarm.vibrate) startVibration()
         handler.removeCallbacks(timeoutRunnable)
-        handler.postDelayed(timeoutRunnable, RING_TIMEOUT_MS)
+        handler.postDelayed(timeoutRunnable, AlarmStore.int(this, Pref.TIMEOUT, 10) * 60_000L)
     }
 
     private fun startSound(alarm: Alarm) {
@@ -95,7 +95,8 @@ class RingService : Service() {
         if (alarm.fadeIn) {
             volume = 0.15f
             mp.setVolume(volume, volume)
-            val step = (1f - 0.15f) / FADE_STEPS
+            val steps = (AlarmStore.int(this, Pref.FADE, 30) * 1000L / FADE_STEP_MS).coerceAtLeast(1L)
+            val step = (1f - 0.15f) / steps
             val r = object : Runnable {
                 override fun run() {
                     volume = (volume + step).coerceAtMost(1f)
@@ -136,10 +137,26 @@ class RingService : Service() {
         try { vibrator()?.cancel() } catch (_: Exception) {}
     }
 
-    private fun dismiss(snooze: Boolean) {
+    private fun dismiss(snooze: Boolean, missed: Boolean = false) {
         val id = currentId
         stopPlayback()
         ringing = false
+        if (id >= 0) {
+            val a = AlarmStore.get(this, id)
+            val now = System.currentTimeMillis()
+            HistoryStore.add(
+                this,
+                RingEvent(
+                    ts = ringStart,
+                    alarmId = id,
+                    label = a?.label ?: "",
+                    hour = a?.hour ?: 0,
+                    minute = a?.minute ?: 0,
+                    result = if (missed) "missed" else if (snooze) "snoozed" else "stopped",
+                    seconds = ((now - ringStart) / 1000L).toInt(),
+                ),
+            )
+        }
         if (snooze && id >= 0) {
             AlarmStore.get(this, id)?.let { a ->
                 val minutes = AlarmStore.snoozeMinutes(this)
