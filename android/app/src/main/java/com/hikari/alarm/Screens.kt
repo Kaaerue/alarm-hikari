@@ -23,7 +23,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import dev.chrisbanes.haze.*
+import dev.chrisbanes.haze.blur.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -58,45 +61,56 @@ import java.util.Locale
 
 /* ---------------- navigasi bawah ---------------- */
 
+/** Bar navigasi melayang berbentuk kapsul, dengan latar belakang yang di-blur (Haze). */
 @Composable
-fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
+fun BottomBar(
+    selected: Int,
+    hazeState: HazeState,
+    modifier: Modifier = Modifier,
+    onSelect: (Int) -> Unit,
+) {
     val c = Hikari.c
     val items = listOf("目" to "Alarm", "統" to "Dashboard", "設" to "Setelan")
-    Column(Modifier.fillMaxWidth().background(c.surface)) {
-        HorizontalDivider(color = c.line)
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            items.forEachIndexed { i, item ->
-                val on = i == selected
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { onSelect(i) }
-                        .padding(vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(
-                        Modifier
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(if (on) c.accentSoft else Color.Transparent)
-                            .padding(horizontal = 22.dp, vertical = 3.dp),
-                    ) {
-                        Text(
-                            item.first,
-                            color = if (on) c.accent else c.muted,
-                            fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 22.sp,
-                        )
-                    }
-                    Text(
-                        item.second,
-                        color = if (on) c.fg else c.muted,
-                        fontSize = 11.sp,
-                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
-                    )
-                }
+    val capsule = RoundedCornerShape(50)
+    Row(
+        modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .fillMaxWidth()
+            .widthIn(max = 420.dp)
+            .clip(capsule)
+            .hazeBlur(
+                input = HazeInput.Backdrop(hazeState),
+                style = HazeMaterials.thin(),
+            )
+            .background(c.surface.copy(alpha = 0.55f))
+            .border(1.dp, Color.White.copy(alpha = 0.18f), capsule)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        items.forEachIndexed { i, item ->
+            val on = i == selected
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(capsule)
+                    .background(if (on) c.accent.copy(alpha = 0.18f) else Color.Transparent)
+                    .clickable { onSelect(i) }
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    item.first,
+                    color = if (on) c.accent else c.muted,
+                    fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 22.sp,
+                )
+                Text(
+                    item.second,
+                    color = if (on) c.fg else c.muted,
+                    fontSize = 11.sp,
+                    fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                )
             }
         }
     }
@@ -122,7 +136,7 @@ fun DashboardScreen(alarms: List<Alarm>, history: List<RingEvent>, is24h: Boolea
 
     LazyColumn(
         Modifier.widthIn(max = 560.dp).fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item {
@@ -382,7 +396,7 @@ fun SettingsScreen(
 
     LazyColumn(
         Modifier.widthIn(max = 560.dp).fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item {

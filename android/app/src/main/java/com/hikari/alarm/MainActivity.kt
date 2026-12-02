@@ -76,6 +76,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.chrisbanes.haze.*
+import dev.chrisbanes.haze.blur.*
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDateTime
@@ -163,14 +165,15 @@ fun AlarmApp(themeMode: Int, onThemeMode: (Int) -> Unit) {
         Toast.makeText(ctx, "Alarm berbunyi dalam ${fmtDuration(ms)}", Toast.LENGTH_SHORT).show()
     }
 
-    Column(
+    val hazeState = rememberHazeState()
+    Box(
         Modifier
             .fillMaxSize()
             .background(c.bg)
             .windowInsetsPadding(WindowInsets.systemBars)
             .imePadding(),
     ) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().hazeSource(hazeState), contentAlignment = Alignment.TopCenter) {
             val current = editing
             if (current != null) {
                 EditorScreen(
@@ -244,7 +247,9 @@ fun AlarmApp(themeMode: Int, onThemeMode: (Int) -> Unit) {
                 )
             }
         }
-        if (editing == null) BottomBar(tab) { tab = it }
+        if (editing == null) {
+            BottomBar(tab, hazeState, Modifier.align(Alignment.BottomCenter)) { tab = it }
+        }
     }
 }
 
@@ -262,7 +267,7 @@ fun ListScreen(
     val phrase = remember { phraseOfToday() }
     LazyColumn(
         Modifier.widthIn(max = 560.dp).fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         item {
