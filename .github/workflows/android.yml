@@ -34,8 +34,13 @@ jobs:
           echo "sdkmanager: $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" --install "platforms;android-37.0" > /dev/null
-          # AGP mencari folder android-37, sedangkan paketnya terpasang sebagai android-37.0.
-          ln -sfn "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+          # AGP mencari paket android-37, sedangkan yang terpasang bernama android-37.0.
+          # Salin dan samakan metadatanya agar AGP menemukannya.
+          P="$ANDROID_HOME/platforms"
+          rm -rf "$P/android-37"
+          cp -r "$P/android-37.0" "$P/android-37"
+          sed -i 's/android-37\.0/android-37/g' "$P/android-37/package.xml" "$P/android-37/source.properties" 2>/dev/null || true
+          grep -h "path\|ApiLevel" "$P/android-37/source.properties" "$P/android-37/package.xml" | head -5
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
