@@ -46,7 +46,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font: 15px/1.5 var(--f-body);
-  padding-block: 24px 56px;
+  padding-block: 24px 112px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
@@ -174,6 +174,45 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
 .check input { accent-color: var(--accent); width: 18px; height: 18px; margin-top: 2px; flex: none; }
 .note { margin: 0; color: var(--muted); font-size: .86rem; max-width: 56ch; }
 
+.view { display: grid; gap: 20px; align-content: start; }
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.tabs { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tab { display: grid; justify-items: center; text-decoration: none; color: var(--muted); border-radius: 16px; padding: 2px 0; }
+.tab .k { font: 700 1.4rem/1.3 var(--f-jp); padding: 0 22px; border-radius: 14px; }
+.tab .n { font-size: .7rem; }
+.tab.on { color: var(--fg); }
+.tab.on .k { background: var(--accent-soft); color: var(--accent); }
+.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tiles2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 16px; display: grid; gap: 2px; align-content: start; }
+.tile .j { font: 700 .95rem var(--f-jp); color: var(--accent); }
+.tile .v { font: 700 2rem/1.15 var(--f-num); font-variant-numeric: tabular-nums; }
+.tile .v small { font: 400 .8rem var(--f-body); color: var(--muted); margin-left: 4px; }
+.tile .l { color: var(--muted); font-size: .78rem; }
+.bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 126px; }
+.bar { display: grid; justify-items: center; align-content: end; gap: 4px; height: 100%; }
+.bar i { display: block; width: 62%; border-radius: 8px; background: var(--line); }
+.bar i.v { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.bar.today i.v { background: var(--accent); }
+.bar b { font: 500 .72rem var(--f-body); color: var(--muted); min-height: 1em; }
+.bar span { font: 500 .95rem var(--f-jp); color: var(--muted); }
+.bar.today span { color: var(--accent); font-weight: 700; }
+.ev { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); }
+.ev:first-child { border-top: 0; padding-top: 0; }
+.ev .t { font: 700 1.2rem var(--f-num); font-variant-numeric: tabular-nums; }
+.ev .t .ap { font: 700 .8rem var(--f-jp); color: var(--muted); margin-left: 4px; }
+.ev .m { color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
+.ev .soon { color: var(--accent); font-weight: 600; font-size: .85rem; white-space: nowrap; }
+.chip { font: 700 .8rem var(--f-jp); padding: 5px 12px; border-radius: 999px; white-space: nowrap; }
+.chip.ok { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.chip.sn { color: var(--muted); background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.seg.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
 .ring {
   position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; text-align: center;
   color: var(--hero-fg); isolation: isolate;
@@ -207,7 +246,8 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
 </style>
 
 <main class="wrap">
-  <header>
+  <div class="view" id="v-home">
+    <header>
     <div class="kana">目覚まし</div>
     <h1>Alarm Hikari <span class="jp">光</span></h1>
     <p class="lede">Atur jam sendiri, lalu pakai file suara anime milikmu sebagai nada alarm.</p>
@@ -259,6 +299,58 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     <div id="list"></div>
   </section>
 
+  <section class="panel" aria-labelledby="phTitle">
+    <h2 class="st" id="phTitle"><span class="jp">今日のことば</span><span class="id">Kata hari ini</span></h2>
+    <p class="phrase" id="phJp"></p>
+    <p class="romaji" id="phRo"></p>
+    <p class="hint" id="phId"></p>
+  </section>
+  </div>
+
+  <div class="view" id="v-dash" hidden>
+    <header>
+      <div class="kana">統計</div>
+      <h1>Dashboard</h1>
+    </header>
+
+    <section class="hero" aria-label="Ringkasan">
+      <div class="sun" aria-hidden="true">光</div>
+      <div class="hello"><span class="jp">連続</span><span>Hari beruntun</span></div>
+      <div class="time"><span class="hm" id="streakN">0</span><span class="side"><span class="ap" style="font-size:1.8rem">日</span></span></div>
+      <div class="date-id" id="streakTxt"></div>
+      <div class="next" id="activeTxt"></div>
+    </section>
+
+    <div class="tiles2">
+      <div class="tile"><span class="j">今週</span><span class="v" id="tWeek">0</span><span class="l">Bunyi 7 hari</span></div>
+      <div class="tile"><span class="j">達成率</span><span class="v" id="tRate">-</span><span class="l">Tanpa tunda</span></div>
+      <div class="tile"><span class="j">反応</span><span class="v" id="tAvg">-</span><span class="l">Rata-rata respons</span></div>
+      <div class="tile"><span class="j">有効</span><span class="v" id="tAct">0</span><span class="l">Alarm aktif</span></div>
+    </div>
+
+    <section class="panel" aria-labelledby="wkTitle">
+      <h2 class="st" id="wkTitle"><span class="jp">週間</span><span class="id">7 hari terakhir</span></h2>
+      <div class="bars" id="bars"></div>
+      <p class="hint" id="barsHint"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="upTitle">
+      <h2 class="st" id="upTitle"><span class="jp">これから</span><span class="id">Akan datang</span></h2>
+      <div id="upcoming"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="hiTitle">
+      <h2 class="st" id="hiTitle"><span class="jp">履歴</span><span class="id">Riwayat</span></h2>
+      <div id="history"></div>
+    </section>
+  </div>
+
+  <div class="view" id="v-set" hidden>
+    <header>
+      <div class="kana">設定</div>
+      <h1>Setelan</h1>
+    </header>
+
   <section class="panel" aria-labelledby="soundTitle">
     <h2 class="st" id="soundTitle"><span class="jp">サウンド</span><span class="id">Nada alarm</span></h2>
     <div class="field">
@@ -288,6 +380,14 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
         <input class="sr" type="radio" name="fmt" id="fmt12" value="12"><label for="fmt12"><span class="k">12時間</span><span class="n">12 jam (午前/午後)</span></label>
       </div>
     </div>
+    <div class="field">
+      <span class="cap" id="snzLabel">スヌーズ · Lama tunda</span>
+      <div class="seg three" role="radiogroup" aria-labelledby="snzLabel">
+        <input class="sr" type="radio" name="snz" id="sn5" value="5"><label for="sn5"><span class="k">5分</span><span class="n">5 menit</span></label>
+        <input class="sr" type="radio" name="snz" id="sn10" value="10"><label for="sn10"><span class="k">10分</span><span class="n">10 menit</span></label>
+        <input class="sr" type="radio" name="snz" id="sn15" value="15"><label for="sn15"><span class="k">15分</span><span class="n">15 menit</span></label>
+      </div>
+    </div>
     <label class="check" for="wake">
       <input type="checkbox" id="wake">
       <span>Jaga layar tetap menyala selama halaman ini terbuka</span>
@@ -295,18 +395,33 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     <p class="note">Alarm hanya berbunyi kalau tab ini tetap terbuka dan perangkat tidak tidur. Untuk alarm semalaman, biarkan halaman terbuka, nyalakan opsi di atas, colok charger, dan cek volume. Setelah halaman dibuka, tekan Pasang alarm atau Coba bunyikan sekali supaya browser mengizinkan suara.</p>
   </section>
 
-  <section class="panel" aria-labelledby="phTitle">
-    <h2 class="st" id="phTitle"><span class="jp">今日のことば</span><span class="id">Kata hari ini</span></h2>
-    <p class="phrase" id="phJp"></p>
-    <p class="romaji" id="phRo"></p>
-    <p class="hint" id="phId"></p>
-  </section>
+  <section class="panel" aria-labelledby="dtTitle">
+      <h2 class="st" id="dtTitle"><span class="jp">データ</span><span class="id">Data</span></h2>
+      <div class="row">
+        <button class="btn danger" type="button" id="clearHist"><span id="clearTxt">Hapus riwayat</span><span class="jp">削除</span></button>
+      </div>
+      <p class="hint">Hanya menghapus riwayat dan statistik di Dashboard. Alarm tidak ikut terhapus.</p>
+    </section>
 
   <section class="panel" aria-labelledby="glTitle">
     <h2 class="st" id="glTitle"><span class="jp">用語集</span><span class="id">Kamus mini</span></h2>
     <div id="glossary"></div>
   </section>
+
+  <section class="panel" aria-labelledby="abTitle">
+      <h2 class="st" id="abTitle"><span class="jp">情報</span><span class="id">Tentang</span></h2>
+      <div class="row" style="flex-wrap:nowrap"><div class="sun" style="position:static;flex:none;width:44px;height:44px" aria-hidden="true">光</div><div><strong>Alarm Hikari</strong><div class="hint">Versi web</div></div></div>
+      <p class="hint">Alarm dengan jam yang kamu atur sendiri dan nada dari file suara milikmu. Aplikasi ini tidak menyertakan suara anime.</p>
+    </section>
+  </div>
 </main>
+
+<nav class="tabbar" aria-label="Menu utama"><div class="tabs">
+  <a class="tab on" href="#alarm" data-tab="alarm"><span class="k">目</span><span class="n">Alarm</span></a>
+  <a class="tab" href="#dashboard" data-tab="dashboard"><span class="k">統</span><span class="n">Dashboard</span></a>
+  <a class="tab" href="#setelan" data-tab="setelan"><span class="k">設</span><span class="n">Setelan</span></a>
+</div></nav>
+
 
 <div class="ring" id="ring" role="alertdialog" aria-modal="true" aria-labelledby="ringLabel" hidden>
   <div class="ring-inner">
@@ -317,7 +432,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     <div class="ring-sub">起きる時間です</div>
     <div class="ring-actions">
       <button class="btn primary block" type="button" id="stop"><span>Matikan</span><span class="jp">止める</span></button>
-      <button class="btn ondark block" type="button" id="snooze"><span>Tunda 5 menit</span><span class="jp">スヌーズ</span></button>
+      <button class="btn ondark block" type="button" id="snooze"><span id="snoozeTxt">Tunda 5 menit</span><span class="jp">スヌーズ</span></button>
     </div>
   </div>
 </div>
@@ -326,6 +441,8 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
 (function () {
   var KEY = 'alarmNadaAnime.v1';
   var FMT_KEY = 'alarmNadaAnime.fmt';
+  var SNZ_KEY = 'alarmNadaAnime.snooze';
+  var HIST_KEY = 'alarmNadaAnime.hist';
   var DEFAULT_SOUND = 'Nada bawaan (lonceng)';
   var DAY_JP = ['月', '火', '水', '木', '金', '土', '日'];
   var DAY_ID = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
@@ -374,6 +491,10 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   var synthTimer = null;
   var wakeLock = null;
   var lastMinute = -1;
+  var SNOOZE = 5;
+  var ringStart = 0;
+  var hist = [];
+  var clearArm = false;
   var audioEl = new Audio();
   audioEl.loop = true;
   audioEl.preload = 'auto';
@@ -410,6 +531,8 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
       alarms = [{ id: uid(), time: '06:00', label: 'Contoh: 朝活 (bangun pagi)', days: [1, 2, 3, 4, 5, 6, 7], on: false }];
     }
     try { is24 = localStorage.getItem(FMT_KEY) !== '12'; } catch (e) {}
+    try { var sz = +localStorage.getItem(SNZ_KEY); if (sz === 10 || sz === 15) SNOOZE = sz; } catch (e) {}
+    try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); if (!Array.isArray(hist)) hist = []; } catch (e) { hist = []; }
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify({ alarms: alarms, vol: vol })); } catch (e) {}
@@ -702,6 +825,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   function fire(a) {
     if (testing) { stopSound(); setTesting(false); }
     ringing = a;
+    ringStart = Date.now();
     if (!a.days.length) a.on = false;
     a.snoozeUntil = null;
     save();
@@ -727,7 +851,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   function tick() {
     var now = new Date();
     updateClock(now);
-    if (now.getMinutes() !== lastMinute) { lastMinute = now.getMinutes(); render(); } else { updateNext(now); }
+    if (now.getMinutes() !== lastMinute) { lastMinute = now.getMinutes(); render(); renderDash(); } else { updateNext(now); }
     if (ringing) return;
     for (var i = 0; i < alarms.length; i++) {
       var a = alarms[i];
@@ -820,6 +944,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
       fillSelects(t[0], t[1]);
       updateClock(new Date());
       render();
+      renderDash();
     });
   });
 
@@ -859,13 +984,15 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     save();
   });
   $('stop').addEventListener('click', function () {
+    record('stopped');
     if (ringing) ringing.snoozeUntil = null;
     endRing();
   });
   $('snooze').addEventListener('click', function () {
+    record('snoozed');
     if (ringing) {
       ringing.on = true;
-      ringing.snoozeUntil = Date.now() + 5 * 60000;
+      ringing.snoozeUntil = Date.now() + SNOOZE * 60000;
     }
     endRing();
   });
@@ -882,14 +1009,124 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   };
   document.addEventListener('pointerdown', firstTouch);
 
+  /* ---------- riwayat dan dashboard ---------- */
+  function record(result) {
+    if (!ringing) return;
+    var p = parse(ringing.time);
+    hist.unshift({ ts: ringStart, label: ringing.label || '', h: p[0], m: p[1], result: result, sec: Math.round((Date.now() - ringStart) / 1000) });
+    hist = hist.slice(0, 200);
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(hist)); } catch (e) {}
+  }
+  function dayKeyOf(ts) { var d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+  function setSnoozeLabel() { $('snoozeTxt').textContent = 'Tunda ' + SNOOZE + ' menit'; }
+
+  function renderDash() {
+    var now = Date.now();
+    var today = new Date();
+    var counts = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      var k = dayKeyOf(d.getTime());
+      counts.push({ d: d, today: i === 0, n: hist.filter(function (e) { return dayKeyOf(e.ts) === k; }).length });
+    }
+    var weekTotal = counts.reduce(function (s, x) { return s + x.n; }, 0);
+    var maxN = Math.max.apply(null, counts.map(function (x) { return x.n; }).concat([1]));
+
+    var ok = {};
+    hist.forEach(function (e) { if (e.result === 'stopped') ok[dayKeyOf(e.ts)] = true; });
+    var cur = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (!ok[dayKeyOf(cur.getTime())]) cur.setDate(cur.getDate() - 1);
+    var streak = 0;
+    while (ok[dayKeyOf(cur.getTime())]) { streak++; cur.setDate(cur.getDate() - 1); }
+
+    var recent = hist.filter(function (e) { return e.ts >= now - 30 * 86400000; });
+    var stopped = recent.filter(function (e) { return e.result === 'stopped'; });
+    var rate = recent.length ? Math.round(100 * stopped.length / recent.length) : null;
+    var avg = stopped.length ? Math.round(stopped.reduce(function (s, e) { return s + e.sec; }, 0) / stopped.length) : null;
+    var act = alarms.filter(function (a) { return a.on; });
+
+    $('streakN').textContent = streak;
+    $('streakTxt').textContent = streak > 0 ? 'Alarm dimatikan ' + streak + ' hari berturut-turut.' : 'Matikan alarm hari ini untuk memulai rangkaian.';
+    $('activeTxt').textContent = 'アクティブ · ' + act.length + ' alarm aktif';
+    $('tWeek').innerHTML = weekTotal + '<small>kali</small>';
+    $('tRate').innerHTML = rate === null ? '-' : rate + '<small>%</small>';
+    $('tAvg').innerHTML = avg === null ? '-' : avg + '<small>detik</small>';
+    $('tAct').innerHTML = act.length + '<small>/ ' + alarms.length + '</small>';
+
+    $('bars').innerHTML = counts.map(function (x) {
+      var h = x.n ? Math.max(8, Math.round(72 * x.n / maxN)) : 4;
+      return '<div class="bar' + (x.today ? ' today' : '') + '"><b>' + (x.n || '') + '</b>' +
+        '<i class="' + (x.n ? 'v' : '') + '" style="height:' + h + 'px"></i><span>' + DAY_JP[iso(x.d) - 1] + '</span></div>';
+    }).join('');
+    $('barsHint').textContent = weekTotal === 0 ? 'まだ記録がありません。Grafik terisi setelah alarm berbunyi.' : '';
+
+    var up = act.map(function (a) { return { a: a, at: nextOcc(a, new Date()) }; })
+      .sort(function (x, y) { return x.at - y.at; }).slice(0, 3);
+    $('upcoming').innerHTML = up.length ? up.map(function (u) {
+      var p = parse(u.a.time);
+      return '<div class="ev"><div><div class="t">' + timeHTML(p[0], p[1]) + '</div><div class="m">' + esc(u.a.label || 'Tanpa nama') + '</div></div>' +
+        '<span class="soon">dalam ' + fmtDur(u.at - now) + '</span></div>';
+    }).join('') : '<p class="empty">アラームなし · Belum ada alarm aktif.</p>';
+
+    $('history').innerHTML = hist.length ? hist.slice(0, 8).map(function (e) {
+      var d = new Date(e.ts);
+      var chip = e.result === 'stopped' ? '<span class="chip ok">止めた</span>' : '<span class="chip sn">スヌーズ</span>';
+      return '<div class="ev"><div><div class="t">' + timeHTML(d.getHours(), d.getMinutes()) + '</div>' +
+        '<div class="m">' + DAY_JP[iso(d) - 1] + '曜日 · ' + esc(d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })) +
+        ' · ' + esc(e.label || 'Tanpa nama') + '</div></div>' + chip + '</div>';
+    }).join('') : '<p class="empty">まだ記録がありません。Riwayat muncul setelah alarm berbunyi.</p>';
+  }
+
+  /* ---------- tab ---------- */
+  var VIEWS = { alarm: 'v-home', dashboard: 'v-dash', setelan: 'v-set' };
+  function route() {
+    var key = (location.hash || '').replace('#', '');
+    if (!VIEWS[key]) key = 'alarm';
+    Object.keys(VIEWS).forEach(function (k) {
+      $(VIEWS[k]).hidden = k !== key;
+      var t = document.querySelector('[data-tab="' + k + '"]');
+      if (!t) return;
+      t.classList.toggle('on', k === key);
+      if (k === key) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    if (key === 'dashboard') renderDash();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+
+  document.querySelectorAll('input[name=snz]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      SNOOZE = +r.value;
+      try { localStorage.setItem(SNZ_KEY, String(SNOOZE)); } catch (e) {}
+      setSnoozeLabel();
+    });
+  });
+  $('clearHist').addEventListener('click', function () {
+    var t = $('clearTxt');
+    if (clearArm) {
+      hist = [];
+      try { localStorage.removeItem(HIST_KEY); } catch (e) {}
+      clearArm = false;
+      t.textContent = 'Hapus riwayat';
+      renderDash();
+    } else {
+      clearArm = true;
+      t.textContent = 'Tekan lagi untuk menghapus';
+    }
+  });
+
   /* ---------- mulai ---------- */
   load();
   buildStatic();
   $(is24 ? 'fmt24' : 'fmt12').checked = true;
   fillSelects(6, 0);
+  $('sn' + SNOOZE).checked = true;
+  setSnoozeLabel();
   $('vol').value = Math.round(vol * 100);
   audioEl.volume = vol;
   render();
+  route();
+  renderDash();
   tick();
   setInterval(tick, 1000);
 

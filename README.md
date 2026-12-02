@@ -20,6 +20,7 @@ Fitur:
 - Volume naik perlahan dan getar, bisa dimatikan per alarm.
 - Tema terang dan gelap mengikuti sistem.
 - Pilihan format jam 24 jam atau 12 jam (午前/午後).
+- Tiga tab: Alarm, Dashboard (hari beruntun, statistik 7 hari, alarm berikutnya, riwayat), dan Setelan (tema, format jam, lama tunda, berhenti otomatis, nada bawaan, izin, hapus riwayat).
 - Banyak istilah Jepang: label bagian, hari (月火水木金土日), sapaan menurut jam, kata hari ini, dan kamus mini.
 
 Aplikasi ini tidak menyertakan suara anime. Pakai file milikmu sendiri.
