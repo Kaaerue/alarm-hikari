@@ -1,5 +1,6 @@
 <title>Alarm Nada Anime</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%231A1F3D'/%3E%3Ccircle cx='54' cy='40' r='16' fill='%23E8386F'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M44 86a10 10 0 0 1 20 0'/%3E%3Cpath d='M36 86a18 18 0 0 1 36 0'/%3E%3Cpath d='M28 86a26 26 0 0 1 52 0'/%3E%3C/g%3E%3Cpath d='M84 18l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@500;700&display=swap">
@@ -53,6 +54,8 @@ body {
 .wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 20px; }
 h1 { font: 700 1.75rem/1.15 var(--f-display); margin: 0; display: flex; gap: .45rem; align-items: baseline; }
 h1 .jp { font-family: var(--f-jp); color: var(--accent); }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand svg { width: 52px; height: 52px; flex: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.18)); }
 .kana { font: 700 .82rem var(--f-jp); letter-spacing: .3em; color: var(--accent); }
 .lede { margin: 8px 0 0; color: var(--muted); max-width: 52ch; }
 .jp { font-family: var(--f-jp); font-weight: 700; }
@@ -258,7 +261,10 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   <div class="view" id="v-home">
     <header>
     <div class="kana">目覚まし</div>
-    <h1>Alarm Hikari <span class="jp">光</span></h1>
+    <div class="brand">
+      <svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#1A1F3D"/><circle cx="54" cy="40" r="16" fill="#E8386F"/><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M44 86a10 10 0 0 1 20 0"/><path d="M36 86a18 18 0 0 1 36 0"/><path d="M28 86a26 26 0 0 1 52 0"/></g><path d="M84 18l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/></svg>
+      <h1>Alarm Hikari <span class="jp">光</span></h1>
+    </div>
     <p class="lede">Atur jam sendiri, lalu pakai file suara anime milikmu sebagai nada alarm.</p>
   </header>
 
