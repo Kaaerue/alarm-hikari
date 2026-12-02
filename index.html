@@ -2,9 +2,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@500;700&display=swap">
 <style>
-/* Layout: satu kolom sempit. Jam besar di atas, lalu form alarm baru, pilihan nada, dan daftar alarm. */
+/* Layout: satu kolom sempit. Kartu hero biru tua dengan pola seigaiha di atas, lalu alarm, pengaturan, dan kamus mini. */
 :root {
   --bg: #F2F4FA;
   --surface: #FFFFFF;
@@ -14,22 +14,30 @@
   --accent: #E8386F;
   --accent-fg: #FFFFFF;
   --accent-soft: #FCE3EB;
-  --knob: #FFFFFF;
   --danger: #C62F3F;
+  --knob: #FFFFFF;
+  --hero-a: #1A1F3D;
+  --hero-b: #353C7A;
+  --hero-fg: #F4F5FF;
+  --hero-muted: #B4BBE6;
+  --f-jp: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   --f-display: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
   --f-num: 'Space Grotesk', ui-monospace, system-ui, sans-serif;
   --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='34' viewBox='0 0 68 34'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1'%3E%3Cpath d='M26 34a8 8 0 0 1 16 0M17 34a17 17 0 0 1 34 0M8 34a26 26 0 0 1 52 0'/%3E%3Cpath d='M-8 17a8 8 0 0 1 16 0M-17 17a17 17 0 0 1 34 0M-26 17a26 26 0 0 1 52 0'/%3E%3Cpath d='M60 17a8 8 0 0 1 16 0M51 17a17 17 0 0 1 34 0M42 17a26 26 0 0 1 52 0'/%3E%3C/g%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #101330; --surface: #181C40; --fg: #EEF0FF; --muted: #9AA3CF; --line: #2C3262;
-    --accent: #FF7AA2; --accent-fg: #1A0A12; --accent-soft: #3A1C33; --knob: #FFFFFF; --danger: #FF8A94;
+    --accent: #FF7AA2; --accent-fg: #1A0A12; --accent-soft: #3A1C33; --danger: #FF8A94;
+    --hero-a: #232A66; --hero-b: #3F4696;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #101330; --surface: #181C40; --fg: #EEF0FF; --muted: #9AA3CF; --line: #2C3262;
-  --accent: #FF7AA2; --accent-fg: #1A0A12; --accent-soft: #3A1C33; --knob: #FFFFFF; --danger: #FF8A94;
+  --accent: #FF7AA2; --accent-fg: #1A0A12; --accent-soft: #3A1C33; --danger: #FF8A94;
+  --hero-a: #232A66; --hero-b: #3F4696;
   color-scheme: dark;
 }
 
@@ -42,63 +50,117 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 22px; }
-h1 { font: 700 1.6rem/1.15 var(--f-display); margin: 0; text-wrap: balance; }
-h2 { font: 700 1.05rem/1.2 var(--f-display); margin: 0; text-wrap: balance; }
-.kana { font: 500 .78rem var(--f-display); letter-spacing: .16em; color: var(--accent); margin-bottom: 4px; }
+.wrap { max-width: 560px; margin: 0 auto; display: grid; gap: 20px; }
+h1 { font: 700 1.75rem/1.15 var(--f-display); margin: 0; display: flex; gap: .45rem; align-items: baseline; }
+h1 .jp { font-family: var(--f-jp); color: var(--accent); }
+.kana { font: 700 .82rem var(--f-jp); letter-spacing: .3em; color: var(--accent); }
 .lede { margin: 8px 0 0; color: var(--muted); max-width: 52ch; }
+.jp { font-family: var(--f-jp); font-weight: 700; }
 
-.clock { padding: 6px 2px 0; }
-.time { font: 700 clamp(3.6rem, 19vw, 5.6rem)/1 var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
-.time small { font-size: .36em; color: var(--muted); letter-spacing: 0; margin-left: .2em; }
-.date { color: var(--muted); margin-top: 8px; }
-.next { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; background: var(--accent-soft); padding: 7px 14px; border-radius: 999px; font-size: .88rem; }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  border-radius: 28px; padding: 22px;
+  color: var(--hero-fg);
+  background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
+}
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--wave); background-size: 68px 34px; }
+.sun {
+  position: absolute; top: 18px; right: 18px; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-fg); display: grid; place-items: center;
+  font: 700 24px/1 var(--f-jp);
+}
+.hello { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding-right: 60px; }
+.hello .jp { font-size: 1.25rem; }
+.hello span:last-child { color: var(--hero-muted); font-size: .82rem; }
+.time { display: flex; align-items: flex-end; gap: 6px; font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+.time .hm { font-weight: 700; font-size: clamp(3.4rem, 17vw, 5rem); line-height: 1.05; letter-spacing: -.03em; }
+.time .side { display: grid; gap: 2px; padding-bottom: .8rem; justify-items: start; }
+.time .ss { color: var(--hero-muted); font-size: 1.4rem; font-weight: 500; }
+.time .ap { font: 700 1rem var(--f-jp); color: var(--hero-fg); }
+.date-jp { font: 500 1.05rem var(--f-jp); margin-top: 2px; }
+.date-id { color: var(--hero-muted); font-size: .85rem; }
+.next { margin-top: 14px; display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.12); padding: 8px 14px; border-radius: 999px; font-size: .88rem; }
 .next::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
 
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 20px; display: grid; gap: 14px; }
+.st { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+.st .jp { color: var(--accent); font-size: 1.25rem; }
+.st .id { color: var(--muted); font-size: .85rem; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .field { display: grid; gap: 6px; min-width: 0; }
-.cap { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-input[type=time], input[type=text] {
+.cap { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+input[type=text], select {
   font: inherit; color: var(--fg); background: var(--bg);
-  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; width: 100%;
+  border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-width: 0; width: 100%;
 }
-input[type=time] { font: 700 1.9rem/1.1 var(--f-num); font-variant-numeric: tabular-nums; }
-input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input[type=range] { width: 100%; accent-color: var(--accent); }
+
+.timepick { display: flex; align-items: center; gap: 8px; }
+.timepick select { font: 700 2rem/1.1 var(--f-num); font-variant-numeric: tabular-nums; padding: 10px 8px; text-align: center; text-align-last: center; width: auto; flex: 1 1 0; }
+.timepick select#ap { font: 700 1.2rem var(--f-jp); flex: 0 0 auto; }
+.timepick .colon { font: 700 2rem var(--f-num); color: var(--muted); }
 
 .btn {
   font: 600 .95rem var(--f-body); border: 1px solid var(--line); background: var(--bg); color: var(--fg);
-  border-radius: 10px; padding: 10px 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 14px; padding: 11px 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
+.btn .jp { font-size: .95em; }
 .btn:hover { border-color: var(--accent); }
 .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .btn.primary:hover { filter: brightness(1.06); }
 .btn.small { padding: 7px 12px; font-size: .85rem; }
 .btn.danger { color: var(--danger); }
-.btn.block { width: 100%; padding: 14px 16px; font-size: 1.05rem; }
+.btn.block { width: 100%; padding: 15px 16px; font-size: 1.05rem; }
+.btn.ondark { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.28); color: var(--hero-fg); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-offset: 2px; }
+input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.seg { position: relative; display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; align-self: start; }
-.seg label { padding: 9px 16px; cursor: pointer; color: var(--muted); font-weight: 500; }
-.seg input:checked + label { background: var(--accent); color: var(--accent-fg); }
-.seg input:focus-visible + label { outline: 2px solid var(--fg); outline-offset: -2px; }
+.tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.tiles label {
+  display: grid; justify-items: center; gap: 0; padding: 8px 0; cursor: pointer; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--bg); line-height: 1.2;
+}
+.tiles .k { font: 700 1.1rem var(--f-jp); }
+.tiles .n { font-size: .6rem; color: var(--muted); }
+.tiles input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.tiles input:checked + label .n { color: inherit; opacity: .9; }
+.presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+.seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.seg input + label {
+  display: grid; justify-items: center; padding: 10px 6px; cursor: pointer; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--bg); line-height: 1.25; text-align: center;
+}
+.seg .k { font: 700 1.1rem var(--f-jp); }
+.seg .n { font-size: .72rem; color: var(--muted); }
+.seg input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.seg input:checked + label .n { color: inherit; opacity: .9; }
 
 .sound-name { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
 .msg { margin: 0; font-size: .86rem; color: var(--muted); min-height: 1.3em; }
 .msg.err { color: var(--danger); }
 .hint { margin: 0; font-size: .86rem; color: var(--muted); }
 
-.list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .alarm { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
-.alarm:first-child { border-top: 0; }
-.a-time { font: 700 2rem/1 var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.alarm:first-child { border-top: 0; padding-top: 4px; }
+.a-time { display: flex; align-items: flex-end; gap: 5px; font: 700 2.1rem/1 var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.a-time .ap { font: 700 .9rem var(--f-jp); color: var(--muted); letter-spacing: 0; padding-bottom: 3px; }
 .alarm.off .a-time { color: var(--muted); }
-.a-label { font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
-.a-meta { color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
+.a-label { font-weight: 600; margin-top: 6px; overflow-wrap: anywhere; }
+.a-days { display: flex; gap: 7px; margin-top: 4px; font: 500 .9rem var(--f-jp); color: color-mix(in srgb, var(--muted) 45%, transparent); }
+.a-days .on { color: var(--accent); font-weight: 700; }
+.a-meta { color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; margin-top: 2px; }
 .empty { margin: 0; color: var(--muted); }
+
+.phrase { font: 700 clamp(1.5rem, 7vw, 1.9rem)/1.3 var(--f-jp); margin: 0; }
+.romaji { color: var(--accent); font-style: italic; font-size: .88rem; margin: 0; }
+
+.gl { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.gl:first-of-type { border-top: 0; }
+.gl .jp { font-size: 1.3rem; color: var(--accent); }
+.gl small { color: var(--muted); display: block; }
 
 .sw { position: relative; width: 46px; height: 28px; flex: none; }
 .sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -110,26 +172,29 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
 
 .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .check input { accent-color: var(--accent); width: 18px; height: 18px; margin-top: 2px; flex: none; }
-
 .note { margin: 0; color: var(--muted); font-size: .86rem; max-width: 56ch; }
 
 .ring {
   position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; text-align: center;
-  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 62%), var(--bg);
+  color: var(--hero-fg); isolation: isolate;
+  background: linear-gradient(180deg, var(--hero-a), var(--hero-b));
   padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   overflow-y: auto;
 }
-.ring-inner { width: 100%; max-width: 420px; display: grid; gap: 14px; justify-items: center; }
-.pulse { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); margin-bottom: 8px; }
-.pulse::before, .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: ripple 1.8s ease-out infinite; }
-.pulse::after { animation-delay: .9s; }
-@keyframes ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(7); opacity: 0; } }
-.ring-time { font: 700 clamp(4rem, 24vw, 6.4rem)/1 var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.ring::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: var(--wave); background-size: 68px 34px; }
+.ring-inner { width: 100%; max-width: 420px; display: grid; gap: 10px; justify-items: center; }
+.pulse { position: relative; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font: 700 28px/1 var(--f-jp); margin: 36px 0 28px; }
+.pulse::before, .pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); animation: ripple 2s ease-out infinite; }
+.pulse::after { animation-delay: 1s; }
+@keyframes ripple { from { transform: scale(1); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+.ring-time { display: flex; align-items: flex-end; gap: 6px; font: 700 clamp(4rem, 24vw, 6.4rem)/1 var(--f-num); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.ring-time .ap { font: 700 1.4rem var(--f-jp); letter-spacing: 0; padding-bottom: .5rem; }
 .ring-label { font: 700 1.3rem/1.3 var(--f-display); overflow-wrap: anywhere; }
-.ring-actions { display: grid; gap: 10px; width: 100%; margin-top: 10px; }
+.ring-sub { font: 500 1rem var(--f-jp); color: var(--hero-muted); }
+.ring-actions { display: grid; gap: 10px; width: 100%; margin-top: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
   .pulse::before, .pulse::after { animation: none; opacity: .4; }
@@ -144,86 +209,115 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
 <main class="wrap">
   <header>
     <div class="kana">目覚まし</div>
-    <h1>Alarm Nada Anime</h1>
+    <h1>Alarm Hikari <span class="jp">光</span></h1>
     <p class="lede">Atur jam sendiri, lalu pakai file suara anime milikmu sebagai nada alarm.</p>
   </header>
 
-  <section class="clock" aria-label="Jam sekarang">
-    <div class="time" id="clock" aria-live="off">--:--<small>--</small></div>
-    <div class="date" id="date">&nbsp;</div>
-    <div class="next" id="next">Belum ada alarm aktif</div>
+  <section class="hero" aria-label="Jam sekarang">
+    <div class="sun" aria-hidden="true">光</div>
+    <div class="hello"><span class="jp" id="helloJp">おはよう</span><span id="helloId">Selamat pagi</span></div>
+    <div class="time" id="clock" aria-live="off"><span class="hm">--:--</span></div>
+    <div class="date-jp" id="dateJp">&nbsp;</div>
+    <div class="date-id" id="dateId">&nbsp;</div>
+    <div class="next" id="next">アラームなし · Belum ada alarm aktif</div>
   </section>
 
   <form class="panel" id="addForm" autocomplete="off">
-    <h2>Alarm baru</h2>
+    <h2 class="st"><span class="jp">新規アラーム</span><span class="id">Alarm baru</span></h2>
     <div class="field">
-      <label class="cap" for="newTime">Jam</label>
-      <input type="time" id="newTime" value="06:00" required>
+      <span class="cap" id="timeCap">時刻 · Jam</span>
+      <div class="timepick" role="group" aria-labelledby="timeCap">
+        <label class="sr" for="hh">Jam</label><select id="hh"></select>
+        <span class="colon" aria-hidden="true">:</span>
+        <label class="sr" for="mm">Menit</label><select id="mm"></select>
+        <label class="sr" for="ap">Sebelum atau sesudah tengah hari</label><select id="ap" hidden></select>
+      </div>
     </div>
     <div class="field">
-      <label class="cap" for="newLabel">Nama alarm (opsional)</label>
+      <label class="cap" for="newLabel">ラベル · Nama alarm (opsional)</label>
       <input type="text" id="newLabel" maxlength="40" placeholder="Bangun pagi, kuliah, praktikum">
     </div>
     <div class="field">
-      <span class="cap" id="repLabel">Ulangi</span>
-      <div class="seg" role="radiogroup" aria-labelledby="repLabel">
-        <input class="sr" type="radio" name="rep" id="repOnce" value="once" checked><label for="repOnce">Sekali</label>
-        <input class="sr" type="radio" name="rep" id="repDaily" value="daily"><label for="repDaily">Setiap hari</label>
+      <span class="cap" id="repLabel">繰り返し · Ulangi</span>
+      <div class="tiles" role="group" aria-labelledby="repLabel" id="tiles"></div>
+      <div class="presets">
+        <button class="btn small" type="button" data-preset="once"><span>Sekali</span><span class="jp">一回</span></button>
+        <button class="btn small" type="button" data-preset="week"><span>Kerja</span><span class="jp">平日</span></button>
+        <button class="btn small" type="button" data-preset="all"><span>Harian</span><span class="jp">毎日</span></button>
       </div>
+      <p class="hint">Tanpa hari yang dipilih, alarm berbunyi sekali saja lalu mati.</p>
     </div>
     <div class="row">
-      <button class="btn primary" type="submit">Pasang alarm</button>
+      <button class="btn primary" type="submit"><span>Pasang alarm</span><span class="jp">設定</span></button>
       <button class="btn" type="button" id="plus1">Set 1 menit dari sekarang</button>
     </div>
     <p class="msg" id="addMsg" role="status"></p>
   </form>
 
+  <section class="panel" aria-labelledby="listTitle">
+    <h2 class="st" id="listTitle"><span class="jp">アラーム一覧</span><span class="id">Alarm kamu</span></h2>
+    <div id="list"></div>
+  </section>
+
   <section class="panel" aria-labelledby="soundTitle">
-    <h2 id="soundTitle">Nada alarm</h2>
+    <h2 class="st" id="soundTitle"><span class="jp">サウンド</span><span class="id">Nada alarm</span></h2>
     <div class="field">
       <span class="cap">Nada yang dipakai</span>
       <div class="sound-name" id="soundName">Nada bawaan (lonceng)</div>
     </div>
     <div class="row">
       <input class="sr" type="file" id="soundFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus">
-      <label class="btn" for="soundFile">Pilih file suara</label>
-      <button class="btn" type="button" id="test">Coba bunyikan</button>
+      <label class="btn" for="soundFile"><span>Pilih file suara</span><span class="jp">選ぶ</span></label>
+      <button class="btn" type="button" id="test"><span id="testTxt">Coba bunyikan</span><span class="jp" id="testJp">試聴</span></button>
       <button class="btn" type="button" id="resetSound" hidden>Pakai nada bawaan</button>
     </div>
     <div class="field">
-      <label class="cap" for="vol">Volume</label>
+      <label class="cap" for="vol">音量 · Volume</label>
       <input type="range" id="vol" min="0" max="100" value="80">
     </div>
     <p class="hint">Pakai mp3, wav, ogg, atau m4a yang sudah kamu punya, misalnya rekaman suara karakter favoritmu. Aplikasi ini tidak menyertakan suara anime.</p>
     <p class="msg" id="soundMsg" role="status"></p>
   </section>
 
-  <section class="panel" aria-labelledby="listTitle">
-    <div class="list-head">
-      <h2 id="listTitle">Alarm kamu</h2>
+  <section class="panel" aria-labelledby="setTitle">
+    <h2 class="st" id="setTitle"><span class="jp">設定</span><span class="id">Pengaturan</span></h2>
+    <div class="field">
+      <span class="cap" id="fmtLabel">表示形式 · Format jam</span>
+      <div class="seg" role="radiogroup" aria-labelledby="fmtLabel">
+        <input class="sr" type="radio" name="fmt" id="fmt24" value="24"><label for="fmt24"><span class="k">24時間</span><span class="n">24 jam</span></label>
+        <input class="sr" type="radio" name="fmt" id="fmt12" value="12"><label for="fmt12"><span class="k">12時間</span><span class="n">12 jam (午前/午後)</span></label>
+      </div>
     </div>
-    <div id="list"></div>
-  </section>
-
-  <section class="panel" aria-labelledby="keepTitle">
-    <h2 id="keepTitle">Biar alarm tetap bunyi</h2>
     <label class="check" for="wake">
       <input type="checkbox" id="wake">
       <span>Jaga layar tetap menyala selama halaman ini terbuka</span>
     </label>
     <p class="note">Alarm hanya berbunyi kalau tab ini tetap terbuka dan perangkat tidak tidur. Untuk alarm semalaman, biarkan halaman terbuka, nyalakan opsi di atas, colok charger, dan cek volume. Setelah halaman dibuka, tekan Pasang alarm atau Coba bunyikan sekali supaya browser mengizinkan suara.</p>
   </section>
+
+  <section class="panel" aria-labelledby="phTitle">
+    <h2 class="st" id="phTitle"><span class="jp">今日のことば</span><span class="id">Kata hari ini</span></h2>
+    <p class="phrase" id="phJp"></p>
+    <p class="romaji" id="phRo"></p>
+    <p class="hint" id="phId"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="glTitle">
+    <h2 class="st" id="glTitle"><span class="jp">用語集</span><span class="id">Kamus mini</span></h2>
+    <div id="glossary"></div>
+  </section>
 </main>
 
 <div class="ring" id="ring" role="alertdialog" aria-modal="true" aria-labelledby="ringLabel" hidden>
   <div class="ring-inner">
-    <div class="pulse" aria-hidden="true"></div>
-    <div class="kana">目覚まし</div>
+    <div class="pulse" aria-hidden="true">光</div>
+    <div class="hello" style="padding-right:0"><span class="jp" id="ringHelloJp">おはよう</span><span id="ringHelloId">Selamat pagi</span></div>
     <div class="ring-time" id="ringTime">00:00</div>
-    <div class="ring-label" id="ringLabel">Alarm berbunyi</div>
+    <div class="ring-label" id="ringLabel">Waktunya bangun!</div>
+    <div class="ring-sub">起きる時間です</div>
     <div class="ring-actions">
-      <button class="btn primary block" type="button" id="stop">Matikan</button>
-      <button class="btn block" type="button" id="snooze">Tunda 5 menit</button>
+      <button class="btn primary block" type="button" id="stop"><span>Matikan</span><span class="jp">止める</span></button>
+      <button class="btn ondark block" type="button" id="snooze"><span>Tunda 5 menit</span><span class="jp">スヌーズ</span></button>
     </div>
   </div>
 </div>
@@ -231,7 +325,34 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
 <script>
 (function () {
   var KEY = 'alarmNadaAnime.v1';
+  var FMT_KEY = 'alarmNadaAnime.fmt';
   var DEFAULT_SOUND = 'Nada bawaan (lonceng)';
+  var DAY_JP = ['月', '火', '水', '木', '金', '土', '日'];
+  var DAY_ID = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  var PHRASES = [
+    ['早起きは三文の徳', 'Hayaoki wa sanmon no toku', 'Bangun pagi membawa keberuntungan'],
+    ['七転び八起き', 'Nanakorobi yaoki', 'Jatuh tujuh kali, bangkit delapan kali'],
+    ['継続は力なり', 'Keizoku wa chikara nari', 'Konsistensi adalah kekuatan'],
+    ['千里の道も一歩から', 'Senri no michi mo ippo kara', 'Perjalanan seribu ri dimulai dari satu langkah'],
+    ['一期一会', 'Ichigo ichie', 'Satu pertemuan, satu kesempatan: hargai setiap momen'],
+    ['塵も積もれば山となる', 'Chiri mo tsumoreba yama to naru', 'Debu pun jika menumpuk menjadi gunung'],
+    ['善は急げ', 'Zen wa isoge', 'Hal baik, segerakan'],
+    ['光陰矢の如し', 'Koin ya no gotoshi', 'Waktu berlalu secepat anak panah'],
+    ['初心忘るべからず', 'Shoshin wasuru bekarazu', 'Jangan lupakan niat awal'],
+    ['石の上にも三年', 'Ishi no ue ni mo sannen', 'Bersabarlah, ketekunan akan berbuah'],
+    ['今日も一日がんばろう', 'Kyo mo ichinichi ganbarou', 'Ayo semangat lagi hari ini'],
+    ['思い立ったが吉日', 'Omoitatta ga kichijitsu', 'Hari terbaik untuk mulai adalah hari kamu terpikir']
+  ];
+  var GLOSSARY = [
+    ['目覚まし', 'mezamashi', 'alarm, pembangun tidur'],
+    ['朝', 'asa', 'pagi'],
+    ['時間', 'jikan', 'waktu'],
+    ['起きる', 'okiru', 'bangun'],
+    ['眠る', 'nemuru', 'tidur'],
+    ['光', 'hikari', 'cahaya'],
+    ['おやすみ', 'oyasumi', 'selamat tidur']
+  ];
+
   var $ = function (id) { return document.getElementById(id); };
   var pad = function (n) { return String(n).padStart(2, '0'); };
   var uid = function () { return Math.random().toString(36).slice(2, 9); };
@@ -240,9 +361,11 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+  var iso = function (d) { var g = d.getDay(); return g === 0 ? 7 : g; };
 
   var alarms = [];
   var vol = 0.8;
+  var is24 = true;
   var sound = { name: DEFAULT_SOUND, url: null };
   var ringing = null;
   var testing = false;
@@ -258,18 +381,35 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
     if (sound.url) msg('File suara ini tidak bisa diputar. Coba file lain atau pakai nada bawaan.', true);
   };
 
+  /* ---------- format jam ---------- */
+  function h12(h) { return h % 12 === 0 ? 12 : h % 12; }
+  function ampm(h) { return h < 12 ? '午前' : '午後'; }
+  function hm(h, m) { return is24 ? pad(h) + ':' + pad(m) : h12(h) + ':' + pad(m); }
+  function parse(t) { var p = t.split(':'); return [+p[0], +p[1]]; }
+  function greeting(h) {
+    if (h >= 4 && h <= 10) return ['おはよう', 'Selamat pagi'];
+    if (h >= 11 && h <= 17) return ['こんにちは', 'Selamat siang'];
+    return ['こんばんは', 'Selamat malam'];
+  }
+
   /* ---------- penyimpanan ---------- */
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
       if (raw) {
         var o = JSON.parse(raw);
-        alarms = Array.isArray(o.alarms) ? o.alarms : [];
+        alarms = (Array.isArray(o.alarms) ? o.alarms : []).map(function (a) {
+          if (!Array.isArray(a.days)) a.days = a.repeat === 'daily' ? [1, 2, 3, 4, 5, 6, 7] : [];
+          return a;
+        });
         if (typeof o.vol === 'number') vol = Math.min(1, Math.max(0, o.vol));
-        return;
+      } else {
+        alarms = [{ id: uid(), time: '06:00', label: 'Contoh: 朝活 (bangun pagi)', days: [1, 2, 3, 4, 5, 6, 7], on: false }];
       }
-    } catch (e) {}
-    alarms = [{ id: uid(), time: '06:00', label: 'Contoh: bangun pagi', repeat: 'daily', on: false }];
+    } catch (e) {
+      alarms = [{ id: uid(), time: '06:00', label: 'Contoh: 朝活 (bangun pagi)', days: [1, 2, 3, 4, 5, 6, 7], on: false }];
+    }
+    try { is24 = localStorage.getItem(FMT_KEY) !== '12'; } catch (e) {}
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify({ alarms: alarms, vol: vol })); } catch (e) {}
@@ -394,7 +534,8 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
   }
   function setTesting(on) {
     testing = on;
-    $('test').textContent = on ? 'Hentikan' : 'Coba bunyikan';
+    $('testTxt').textContent = on ? 'Hentikan' : 'Coba bunyikan';
+    $('testJp').textContent = on ? '停止' : '試聴';
   }
   function setSound(name, url) {
     if (testing) { stopSound(); setTesting(false); }
@@ -408,19 +549,37 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
 
   /* ---------- waktu ---------- */
   function schedToday(a, now) {
-    var p = a.time.split(':');
+    var p = parse(a.time);
     var d = new Date(now);
-    d.setHours(+p[0], +p[1], 0, 0);
+    d.setHours(p[0], p[1], 0, 0);
     return d;
   }
   function nextOcc(a, now) {
     if (a.snoozeUntil) return new Date(a.snoozeUntil);
-    var d = schedToday(a, now);
-    if (d <= now) d.setDate(d.getDate() + 1);
-    return d;
+    for (var off = 0; off <= 7; off++) {
+      var d = schedToday(a, now);
+      d.setDate(d.getDate() + off);
+      if (a.days.length && a.days.indexOf(iso(d)) < 0) continue;
+      if (d > now) return d;
+    }
+    var f = schedToday(a, now); f.setDate(f.getDate() + 1); return f;
   }
   function dayWord(d, now) {
-    return d.toDateString() === now.toDateString() ? 'Hari ini' : 'Besok';
+    var t = new Date(now); t.setHours(0, 0, 0, 0);
+    var x = new Date(d); x.setHours(0, 0, 0, 0);
+    var diff = Math.round((x - t) / 86400000);
+    if (diff === 0) return '今日 Hari ini';
+    if (diff === 1) return '明日 Besok';
+    var i = iso(d) - 1;
+    return DAY_JP[i] + '曜日 ' + DAY_ID[i];
+  }
+  function repShort(a) {
+    var s = a.days.slice().sort().join('');
+    if (!a.days.length) return '一回';
+    if (s === '1234567') return '毎日';
+    if (s === '12345') return '平日';
+    if (s === '67') return '週末';
+    return '';
   }
   function dayKey(a, now) { return now.toDateString() + a.time; }
   function arm(a, now) {
@@ -429,15 +588,52 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
   function fmtDur(ms) {
     var m = Math.ceil(ms / 60000);
     if (m <= 1) return 'kurang dari semenit';
-    var h = Math.floor(m / 60);
-    var mm = m % 60;
+    var d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    if (d) return d + ' hari ' + h + ' jam';
     return h ? h + ' jam ' + mm + ' menit' : mm + ' menit';
   }
 
+  /* ---------- pemilih jam ---------- */
+  function fillSelects(h, m) {
+    var hh = $('hh'), mm = $('mm'), ap = $('ap');
+    var hs = '';
+    if (is24) { for (var i = 0; i < 24; i++) hs += '<option value="' + i + '">' + pad(i) + '</option>'; }
+    else { for (var j = 1; j <= 12; j++) hs += '<option value="' + j + '">' + j + '</option>'; }
+    hh.innerHTML = hs;
+    if (!mm.options.length) {
+      var ms = '';
+      for (var k = 0; k < 60; k++) ms += '<option value="' + k + '">' + pad(k) + '</option>';
+      mm.innerHTML = ms;
+    }
+    ap.innerHTML = '<option value="am">午前 AM</option><option value="pm">午後 PM</option>';
+    ap.hidden = is24;
+    setTime(h, m);
+  }
+  function setTime(h, m) {
+    $('hh').value = is24 ? h : h12(h);
+    $('mm').value = m;
+    $('ap').value = h < 12 ? 'am' : 'pm';
+  }
+  function getTime() {
+    var h = +$('hh').value, m = +$('mm').value;
+    if (!is24) h = (h % 12) + ($('ap').value === 'pm' ? 12 : 0);
+    return pad(h) + ':' + pad(m);
+  }
+
   /* ---------- tampilan ---------- */
+  function timeHTML(h, m) {
+    return esc(hm(h, m)) + (is24 ? '' : '<span class="ap">' + ampm(h) + '</span>');
+  }
   function updateClock(now) {
-    $('clock').innerHTML = pad(now.getHours()) + ':' + pad(now.getMinutes()) + '<small>' + pad(now.getSeconds()) + '</small>';
-    $('date').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var h = now.getHours();
+    $('clock').innerHTML = '<span class="hm">' + esc(hm(h, now.getMinutes())) + '</span>' +
+      '<span class="side"><span class="ss">:' + pad(now.getSeconds()) + '</span>' +
+      (is24 ? '' : '<span class="ap">' + ampm(h) + '</span>') + '</span>';
+    $('dateJp').textContent = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(now);
+    $('dateId').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var g = greeting(h);
+    $('helloJp').textContent = g[0];
+    $('helloId').textContent = g[1];
   }
   function updateNext(now) {
     var best = null;
@@ -446,47 +642,75 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
       var d = nextOcc(a, now);
       if (!best || d < best) best = d;
     });
-    $('next').textContent = best ? 'Alarm berikutnya dalam ' + fmtDur(best - now) : 'Belum ada alarm aktif';
+    $('next').textContent = best ? '次のアラーム · dalam ' + fmtDur(best - now) : 'アラームなし · Belum ada alarm aktif';
   }
   function render() {
     var now = new Date();
     var list = $('list');
     if (!alarms.length) {
-      list.innerHTML = '<p class="empty">Belum ada alarm. Atur jam di atas, lalu tekan Pasang alarm.</p>';
+      list.innerHTML = '<p class="empty">アラームがありません。Atur jam di atas, lalu tekan Pasang alarm.</p>';
     } else {
       list.innerHTML = alarms.map(function (a) {
-        var meta = a.repeat === 'daily' ? 'Setiap hari' : 'Sekali';
-        if (a.on) {
-          if (a.snoozeUntil) {
-            var s = new Date(a.snoozeUntil);
-            meta += ' · Ditunda sampai ' + pad(s.getHours()) + ':' + pad(s.getMinutes());
-          } else {
-            meta += ' · ' + dayWord(nextOcc(a, now), now);
-          }
-        } else {
-          meta += ' · Mati';
-        }
+        var p = parse(a.time);
+        var status;
+        if (!a.on) status = 'オフ Mati';
+        else if (a.snoozeUntil) {
+          var s = new Date(a.snoozeUntil);
+          status = 'スヌーズ中 ' + hm(s.getHours(), s.getMinutes());
+        } else status = dayWord(nextOcc(a, now), now);
+        var meta = [repShort(a), status].filter(Boolean).join(' · ');
+        var days = DAY_JP.map(function (k, i) {
+          return '<span' + (a.days.indexOf(i + 1) >= 0 ? ' class="on"' : '') + '>' + k + '</span>';
+        }).join('');
         return '<div class="alarm' + (a.on ? '' : ' off') + '">' +
-          '<div><div class="a-time">' + esc(a.time) + '</div>' +
+          '<div><div class="a-time">' + timeHTML(p[0], p[1]) + '</div>' +
           '<div class="a-label">' + esc(a.label || 'Tanpa nama') + '</div>' +
+          '<div class="a-days" aria-hidden="true">' + days + '</div>' +
           '<div class="a-meta">' + esc(meta) + '</div></div>' +
           '<label class="sw"><input type="checkbox" data-id="' + a.id + '"' + (a.on ? ' checked' : '') +
           ' aria-label="Aktifkan alarm ' + esc(a.time) + '"><span></span></label>' +
-          '<button class="btn small danger" type="button" data-del="' + a.id + '">Hapus</button>' +
+          '<button class="btn small danger" type="button" data-del="' + a.id + '"><span>Hapus</span><span class="jp">削除</span></button>' +
           '</div>';
       }).join('');
     }
     updateNext(now);
+  }
+  function buildStatic() {
+    $('tiles').innerHTML = DAY_JP.map(function (k, i) {
+      return '<input class="sr" type="checkbox" id="d' + (i + 1) + '" value="' + (i + 1) + '">' +
+        '<label for="d' + (i + 1) + '"><span class="k">' + k + '</span><span class="n">' + DAY_ID[i] + '</span></label>';
+    }).join('');
+    var day = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+    var ph = PHRASES[day % PHRASES.length];
+    $('phJp').textContent = ph[0];
+    $('phRo').textContent = ph[1];
+    $('phId').textContent = ph[2];
+    $('glossary').innerHTML = GLOSSARY.map(function (g) {
+      return '<div class="gl"><span class="jp">' + g[0] + '</span><span>' + esc(g[2]) + '<small>' + esc(g[1]) + '</small></span></div>';
+    }).join('');
+  }
+  function pickedDays() {
+    var out = [];
+    for (var i = 1; i <= 7; i++) if ($('d' + i).checked) out.push(i);
+    return out;
+  }
+  function setDays(list) {
+    for (var i = 1; i <= 7; i++) $('d' + i).checked = list.indexOf(i) >= 0;
   }
 
   /* ---------- alarm berbunyi ---------- */
   function fire(a) {
     if (testing) { stopSound(); setTesting(false); }
     ringing = a;
-    if (a.repeat === 'once') a.on = false;
+    if (!a.days.length) a.on = false;
+    a.snoozeUntil = null;
     save();
     render();
-    $('ringTime').textContent = a.time;
+    var p = parse(a.time);
+    var g = greeting(p[0]);
+    $('ringHelloJp').textContent = g[0];
+    $('ringHelloId').textContent = g[1];
+    $('ringTime').innerHTML = timeHTML(p[0], p[1]);
     $('ringLabel').textContent = a.label || 'Waktunya bangun!';
     $('ring').hidden = false;
     startSound();
@@ -509,11 +733,11 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
       var a = alarms[i];
       if (!a.on) continue;
       if (a.snoozeUntil) {
-        if (Date.now() >= a.snoozeUntil) { a.snoozeUntil = null; fire(a); return; }
+        if (Date.now() >= a.snoozeUntil) { fire(a); return; }
         continue;
       }
-      var sched = schedToday(a, now);
-      var diff = now - sched;
+      if (a.days.length && a.days.indexOf(iso(now)) < 0) continue;
+      var diff = now - schedToday(a, now);
       if (diff >= 0 && diff < 120000 && a.lastFired !== dayKey(a, now)) {
         a.lastFired = dayKey(a, now);
         fire(a);
@@ -543,25 +767,28 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
   $('addForm').addEventListener('submit', function (e) {
     e.preventDefault();
     unlock();
-    var t = $('newTime').value;
-    if (!t) { $('addMsg').textContent = 'Isi jamnya dulu.'; return; }
+    var t = getTime();
     var now = new Date();
-    var a = {
-      id: uid(), time: t, label: $('newLabel').value.trim().slice(0, 40),
-      repeat: document.querySelector('input[name=rep]:checked').value, on: true
-    };
+    var a = { id: uid(), time: t, label: $('newLabel').value.trim().slice(0, 40), days: pickedDays(), on: true };
     arm(a, now);
     alarms.push(a);
     alarms.sort(function (x, y) { return x.time.localeCompare(y.time); });
     save();
     render();
     $('newLabel').value = '';
-    $('addMsg').textContent = 'Alarm dipasang untuk ' + dayWord(nextOcc(a, now), now).toLowerCase() + ' pukul ' + t + '.';
+    var p = parse(t);
+    $('addMsg').textContent = 'Alarm dipasang untuk ' + dayWord(nextOcc(a, now), now) + ' pukul ' + hm(p[0], p[1]) + (is24 ? '' : ' ' + ampm(p[0])) + '.';
   });
 
   $('plus1').addEventListener('click', function () {
     var d = new Date(Date.now() + 60000);
-    $('newTime').value = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    setTime(d.getHours(), d.getMinutes());
+  });
+  document.querySelector('.presets').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-preset]');
+    if (!b) return;
+    var k = b.getAttribute('data-preset');
+    setDays(k === 'all' ? [1, 2, 3, 4, 5, 6, 7] : k === 'week' ? [1, 2, 3, 4, 5] : []);
   });
 
   $('list').addEventListener('change', function (e) {
@@ -577,11 +804,23 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
     render();
   });
   $('list').addEventListener('click', function (e) {
-    var id = e.target && e.target.getAttribute && e.target.getAttribute('data-del');
-    if (!id) return;
+    var b = e.target.closest && e.target.closest('[data-del]');
+    if (!b) return;
+    var id = b.getAttribute('data-del');
     alarms = alarms.filter(function (x) { return x.id !== id; });
     save();
     render();
+  });
+
+  document.querySelectorAll('input[name=fmt]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      var t = parse(getTime());
+      is24 = r.value === '24';
+      try { localStorage.setItem(FMT_KEY, is24 ? '24' : '12'); } catch (e) {}
+      fillSelects(t[0], t[1]);
+      updateClock(new Date());
+      render();
+    });
   });
 
   $('soundFile').addEventListener('change', function (e) {
@@ -645,6 +884,9 @@ input.sr:focus-visible + label.btn { outline: 2px solid var(--accent); outline-o
 
   /* ---------- mulai ---------- */
   load();
+  buildStatic();
+  $(is24 ? 'fmt24' : 'fmt12').checked = true;
+  fillSelects(6, 0);
   $('vol').value = Math.round(vol * 100);
   audioEl.volume = vol;
   render();

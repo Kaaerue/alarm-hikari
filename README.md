@@ -3,7 +3,7 @@
 Alarm dengan jam yang bisa diatur sendiri dan nada dari file suara milikmu. Ada dua versi dengan desain yang sama.
 
 ## Web
-Buka `index.html` di browser. Alarm hanya bunyi selama tab terbuka dan perangkat tidak tidur.
+Buka `index.html` di browser. Alarm hanya bunyi selama tab terbuka dan perangkat tidak tidur. Tampilan sama dengan versi Android, termasuk pilihan jam 12/24 dan istilah Jepang.
 
 ## Android (native)
 Folder `android/`, ditulis dengan Kotlin dan Jetpack Compose.
@@ -19,6 +19,8 @@ Fitur:
 - Layar Matikan/Tunda muncul di lock screen. Tunda 5, 10, atau 15 menit.
 - Volume naik perlahan dan getar, bisa dimatikan per alarm.
 - Tema terang dan gelap mengikuti sistem.
+- Pilihan format jam 24 jam atau 12 jam (午前/午後).
+- Banyak istilah Jepang: label bagian, hari (月火水木金土日), sapaan menurut jam, kata hari ini, dan kamus mini.
 
 Aplikasi ini tidak menyertakan suara anime. Pakai file milikmu sendiri.
 
