@@ -1,5 +1,7 @@
 package com.hikari.alarm
 
+import android.app.AlarmManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -364,6 +366,9 @@ fun SettingsScreen(
     }
     val notifOk = remember(refresh) { NotificationManagerCompat.from(ctx).areNotificationsEnabled() }
     val fsiOk = remember(refresh) { canUseFullScreen(ctx) }
+    val exactOk = remember(refresh) {
+        Build.VERSION.SDK_INT < 31 || ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+    }
     val battOk = remember(refresh) {
         ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
     }
@@ -474,25 +479,27 @@ fun SettingsScreen(
             Panel {
                 SectionTitle("許可", "Izin dan baterai")
                 PermRow("通知", "Notifikasi", notifOk, "Atur") {
-                    ctx.startActivity(
-                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
-                    )
+                    openSetting(ctx, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
                 }
                 HorizontalDivider(color = c.line)
+                if (Build.VERSION.SDK_INT >= 31) {
+                    PermRow("アラーム", "Alarm dan pengingat", exactOk, "Atur") {
+                        openSetting(ctx, Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:${ctx.packageName}")))
+                    }
+                    HorizontalDivider(color = c.line)
+                }
                 PermRow("全画面", "Layar alarm di lock screen", fsiOk, "Atur") {
                     if (Build.VERSION.SDK_INT >= 34) {
-                        ctx.startActivity(
-                            Intent(
-                                Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                                Uri.parse("package:${ctx.packageName}"),
-                            )
-                        )
+                        openSetting(ctx, Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                            Uri.parse("package:${ctx.packageName}")))
                     }
                 }
                 HorizontalDivider(color = c.line)
-                PermRow("電池", "Tanpa batas baterai", battOk, "Buka") {
-                    ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                PermRow("電池", "Tanpa batas baterai", battOk, "Atur") {
+                    openSetting(ctx, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:${ctx.packageName}")))
                 }
                 Muted("Kalau alarm tidak bunyi di HP tertentu, izinkan Alarm Hikari berjalan tanpa pembatasan baterai.")
             }
@@ -564,6 +571,18 @@ private fun SettingSwitch(jp: String, title: String, checked: Boolean, onChange:
             Text(title, color = c.fg, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
         }
         HSwitch(checked, onChange)
+    }
+}
+
+/** Buka layar pengaturan sistem. Kalau layarnya tidak ada di perangkat ini, buka info aplikasi. */
+private fun openSetting(ctx: Context, intent: Intent) {
+    try {
+        ctx.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: ActivityNotFoundException) {
+        ctx.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
     }
 }
 
