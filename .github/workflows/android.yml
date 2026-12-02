@@ -30,8 +30,10 @@ jobs:
 
       - name: Install Android platform 37
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-37" > /dev/null
+          SDKM=$(find "$ANDROID_HOME" -path "*cmdline-tools*" -name sdkmanager -type f | head -1)
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37" > /dev/null
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
