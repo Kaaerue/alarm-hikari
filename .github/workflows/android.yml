@@ -33,7 +33,9 @@ jobs:
           SDKM=$(find "$ANDROID_HOME" -path "*cmdline-tools*" -name sdkmanager -type f | head -1)
           echo "sdkmanager: $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --install "platforms;android-37" > /dev/null
+          "$SDKM" --install "platforms;android-37.0" > /dev/null
+          # AGP mencari folder android-37, sedangkan paketnya terpasang sebagai android-37.0.
+          ln -sfn "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
