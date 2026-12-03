@@ -53,6 +53,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import java.time.LocalTime
 
 class RingActivity : ComponentActivity() {
@@ -89,6 +91,12 @@ class RingActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT),
         )
 
+        // Layar bunyi dibuat penuh: bilah status dan navigasi disembunyikan, muncul lagi kalau digeser.
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+
         ContextCompat.registerReceiver(
             this, dismissReceiver, IntentFilter(RingService.ACTION_DISMISSED),
             ContextCompat.RECEIVER_NOT_EXPORTED,
@@ -116,6 +124,7 @@ class RingActivity : ComponentActivity() {
                     snoozeMinutes = snoozeMin,
                     challenge = challenge,
                     canSnooze = canSnooze,
+                    motive = if (AlarmStore.bool(this@RingActivity, Pref.MORNING_MOTIVE, true)) morningLine() else null,
                     onStop = { sendToService(RingService.ACTION_STOP) },
                     onSnooze = { sendToService(RingService.ACTION_SNOOZE) },
                 )
@@ -143,6 +152,7 @@ fun RingScreen(
     snoozeMinutes: Int,
     challenge: String,
     canSnooze: Boolean,
+    motive: Phrase?,
     onStop: () -> Unit,
     onSnooze: () -> Unit,
 ) {
@@ -185,6 +195,10 @@ fun RingScreen(
                     color = c.heroFg, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 )
                 Text("起きる時間です", color = c.heroMuted, fontFamily = Mincho, fontSize = 16.sp)
+                motive?.let {
+                    Text(it.jp, color = c.heroFg, fontFamily = Mincho, fontWeight = FontWeight.Bold, fontSize = 17.sp, textAlign = TextAlign.Center)
+                    Text(it.id, color = c.heroMuted, fontSize = 13.sp, textAlign = TextAlign.Center)
+                }
                 Box(Modifier.size(8.dp))
                 when (challenge) {
                     "tap" -> TapChallenge(onStop)

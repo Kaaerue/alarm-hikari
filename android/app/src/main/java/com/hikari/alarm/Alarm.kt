@@ -260,6 +260,7 @@ object Pref {
     const val DEF_VIBRATE = "def_vibrate"
     const val DEF_FADE = "def_fade"
     const val DEF_CHALLENGE = "def_challenge"
+    const val MORNING_MOTIVE = "morning_motive"
     const val SNOOZE_LIMIT = "snooze_limit"
     const val DEF_SOUND_URI = "def_sound_uri"
     const val DEF_SOUND_NAME = "def_sound_name"

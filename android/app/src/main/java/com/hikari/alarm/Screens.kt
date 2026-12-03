@@ -362,6 +362,7 @@ fun SettingsScreen(
     var sleepOn by remember { mutableStateOf(AlarmStore.bool(ctx, Pref.SLEEP_ON, false)) }
     var sleepTime by remember { mutableStateOf(AlarmStore.str(ctx, Pref.SLEEP_TIME) ?: "22:30") }
     var pool by remember { mutableStateOf(AlarmStore.pool(ctx)) }
+    var morning by remember { mutableStateOf(AlarmStore.bool(ctx, Pref.MORNING_MOTIVE, true)) }
     val poolPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
             val list = pool.toMutableList()
@@ -513,36 +514,11 @@ fun SettingsScreen(
         }
         item {
             Panel {
-                SectionTitle("許可", "Izin dan baterai")
-                PermRow("通知", "Notifikasi", notifOk, "Atur") {
-                    openSetting(ctx, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
+                SectionTitle("おやすみ・朝", "Tidur & pagi")
+                SettingSwitch("朝", "Motivasi pagi di layar alarm", morning) {
+                    morning = it
+                    AlarmStore.putBool(ctx, Pref.MORNING_MOTIVE, it)
                 }
-                HorizontalDivider(color = c.line)
-                if (Build.VERSION.SDK_INT >= 31) {
-                    PermRow("アラーム", "Alarm dan pengingat", exactOk, "Atur") {
-                        openSetting(ctx, Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                            Uri.parse("package:${ctx.packageName}")))
-                    }
-                    HorizontalDivider(color = c.line)
-                }
-                PermRow("全画面", "Layar alarm di lock screen", fsiOk, "Atur") {
-                    if (Build.VERSION.SDK_INT >= 34) {
-                        openSetting(ctx, Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                            Uri.parse("package:${ctx.packageName}")))
-                    }
-                }
-                HorizontalDivider(color = c.line)
-                PermRow("電池", "Tanpa batas baterai", battOk, "Atur") {
-                    openSetting(ctx, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        Uri.parse("package:${ctx.packageName}")))
-                }
-                Muted("Kalau alarm tidak bunyi di HP tertentu, izinkan Alarm Hikari berjalan tanpa pembatasan baterai.")
-            }
-        }
-        item {
-            Panel {
-                SectionTitle("おやすみ", "Pengingat tidur")
                 SettingSwitch("おやすみ", "Ingatkan waktu tidur", sleepOn) {
                     sleepOn = it
                     AlarmStore.putBool(ctx, Pref.SLEEP_ON, it)
@@ -588,6 +564,35 @@ fun SettingsScreen(
                     }
                 }
                 HButton("Tambah file", { poolPicker.launch(arrayOf("audio/*")) }, Modifier.fillMaxWidth(), compact = true, jp = "追加")
+            }
+        }
+        item {
+            Panel {
+                SectionTitle("許可", "Izin dan baterai")
+                PermRow("通知", "Notifikasi", notifOk, "Atur") {
+                    openSetting(ctx, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName))
+                }
+                HorizontalDivider(color = c.line)
+                if (Build.VERSION.SDK_INT >= 31) {
+                    PermRow("アラーム", "Alarm dan pengingat", exactOk, "Atur") {
+                        openSetting(ctx, Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:${ctx.packageName}")))
+                    }
+                    HorizontalDivider(color = c.line)
+                }
+                PermRow("全画面", "Layar alarm di lock screen", fsiOk, "Atur") {
+                    if (Build.VERSION.SDK_INT >= 34) {
+                        openSetting(ctx, Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                            Uri.parse("package:${ctx.packageName}")))
+                    }
+                }
+                HorizontalDivider(color = c.line)
+                PermRow("電池", "Tanpa batas baterai", battOk, "Atur") {
+                    openSetting(ctx, Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:${ctx.packageName}")))
+                }
+                Muted("Kalau alarm tidak bunyi di HP tertentu, izinkan Alarm Hikari berjalan tanpa pembatasan baterai.")
             }
         }
         item {

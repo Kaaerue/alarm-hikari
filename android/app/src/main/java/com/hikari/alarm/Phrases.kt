@@ -30,6 +30,21 @@ fun greetingJp(hour: Int): Pair<String, String> = when (hour) {
 
 data class Term(val jp: String, val romaji: String, val id: String)
 
+/** Motivasi pagi, ditampilkan di layar bunyi alarm. */
+val MORNING = listOf(
+    Phrase("一日の始まりは笑顔から", "Ichijitsu no hajimari wa egao kara", "Awali hari dengan senyuman"),
+    Phrase("小さな一歩が大きな変化に", "Chiisana ippo ga ookina henka ni", "Langkah kecil menjadi perubahan besar"),
+    Phrase("朝の光は希望の光", "Asa no hikari wa kibou no hikari", "Cahaya pagi adalah cahaya harapan"),
+    Phrase("やればできる", "Yareba dekiru", "Kalau mau, pasti bisa"),
+    Phrase("今日の自分を超えよう", "Kyou no jibun o koeyou", "Lampaui dirimu hari ini"),
+    Phrase("早寝早起き", "Hayane hayaoki", "Tidur cepat, bangun cepat"),
+    Phrase("夢は逃げない", "Yume wa nigenai", "Mimpi tidak akan lari"),
+)
+
+fun morningLine(): Phrase = MORNING[LocalDate.now().dayOfYear % MORNING.size]
+
+data class Term(val jp: String, val romaji: String, val id: String)
+
 val GLOSSARY = listOf(
     Term("目覚まし", "mezamashi", "alarm, pembangun tidur"),
     Term("朝", "asa", "pagi"),
@@ -38,4 +53,14 @@ val GLOSSARY = listOf(
     Term("眠る", "nemuru", "tidur"),
     Term("光", "hikari", "cahaya"),
     Term("おやすみ", "oyasumi", "selamat tidur"),
+    Term("スヌーズ", "sunuuzu", "tunda, alarm berbunyi lagi beberapa menit"),
+    Term("止める", "tomeru", "hentikan"),
+    Term("チャレンジ", "charenji", "tantangan sebelum alarm bisa berhenti"),
+    Term("計算", "keisan", "hitung"),
+    Term("平日", "heijitsu", "hari kerja, Senin sampai Jumat"),
+    Term("毎日", "mainichi", "setiap hari"),
+    Term("二度寝", "nidone", "tidur lagi setelah bangun"),
+    Term("朝活", "asakatsu", "kegiatan produktif di pagi hari"),
+    Term("午前・午後", "gozen, gogo", "pagi dan sore, untuk format 12 jam"),
+    Term("音量", "onryou", "volume"),
 )

@@ -389,52 +389,6 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
       <h1>Setelan</h1>
     </header>
 
-  <section class="panel" aria-labelledby="soundTitle">
-    <h2 class="st" id="soundTitle"><span class="jp">サウンド</span><span class="id">Nada alarm</span></h2>
-    <div class="field">
-      <span class="cap">Nada yang dipakai</span>
-      <div class="sound-name" id="soundName">Nada bawaan (lonceng)</div>
-    </div>
-    <div class="row">
-      <input class="sr" type="file" id="soundFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus">
-      <label class="btn" for="soundFile"><span>Pilih file suara</span><span class="jp">選ぶ</span></label>
-      <button class="btn" type="button" id="test"><span id="testTxt">Coba bunyikan</span><span class="jp" id="testJp">試聴</span></button>
-      <button class="btn" type="button" id="resetSound" hidden>Pakai nada bawaan</button>
-    </div>
-    <div class="field">
-      <label class="cap" for="vol">音量 · Volume</label>
-      <input type="range" id="vol" min="0" max="100" value="80">
-    </div>
-    <p class="hint">Pakai mp3, wav, ogg, atau m4a yang sudah kamu punya, misalnya rekaman suara karakter favoritmu. Aplikasi ini tidak menyertakan suara anime.</p>
-    <p class="msg" id="soundMsg" role="status"></p>
-  </section>
-
-  <section class="panel" aria-labelledby="poolTitle">
-    <h2 class="st" id="poolTitle"><span class="jp">ランダム</span><span class="id">Daftar nada acak</span></h2>
-    <div id="poolList"></div>
-    <div class="row">
-      <input class="sr" type="file" id="poolFile" multiple accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus">
-      <label class="btn" for="poolFile"><span>Tambah file</span><span class="jp">追加</span></label>
-    </div>
-    <p class="hint">Alarm yang memilih "Nada acak dari daftar" akan memutar salah satu file ini setiap kali bunyi.</p>
-    <p class="msg" id="poolMsg" role="status"></p>
-  </section>
-
-  <section class="panel" aria-labelledby="sleepTitle">
-    <h2 class="st" id="sleepTitle"><span class="jp">おやすみ</span><span class="id">Pengingat tidur</span></h2>
-    <label class="check" for="sleepOn">
-      <input type="checkbox" id="sleepOn">
-      <span>Ingatkan waktu tidur setiap malam</span>
-    </label>
-    <div class="field">
-      <label class="cap" for="sleepTime">Jam tidur</label>
-      <input type="time" id="sleepTime" value="22:30">
-    </div>
-    <p class="hint" id="sleepSum"></p>
-    <p class="hint">Pengingat muncul selama tab ini terbuka. Izinkan notifikasi di browser supaya juga muncul saat halaman ini tidak dilihat.</p>
-    <p class="msg" id="sleepMsg" role="status"></p>
-  </section>
-
   <section class="panel" aria-labelledby="setTitle">
     <h2 class="st" id="setTitle"><span class="jp">設定</span><span class="id">Pengaturan</span></h2>
     <div class="field">
@@ -468,12 +422,63 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
         <input class="sr" type="radio" name="lim" id="lm5" value="5"><label for="lm5"><span class="k">5回</span><span class="n">5 kali</span></label>
       </div>
     </div>
+    <label class="check" for="motive">
+      <input type="checkbox" id="motive">
+      <span>Tampilkan motivasi pagi di layar alarm</span>
+    </label>
     <label class="check" for="wake">
       <input type="checkbox" id="wake">
       <span>Jaga layar tetap menyala selama halaman ini terbuka</span>
     </label>
     <p class="note">Alarm hanya berbunyi kalau tab ini tetap terbuka dan perangkat tidak tidur. Untuk alarm semalaman, biarkan halaman terbuka, nyalakan opsi di atas, colok charger, dan cek volume. Setelah halaman dibuka, tekan Pasang alarm atau Coba bunyikan sekali supaya browser mengizinkan suara.</p>
   </section>
+
+  <section class="panel" aria-labelledby="soundTitle">
+    <h2 class="st" id="soundTitle"><span class="jp">サウンド</span><span class="id">Nada alarm</span></h2>
+    <div class="field">
+      <span class="cap">Nada yang dipakai</span>
+      <div class="sound-name" id="soundName">Nada bawaan (lonceng)</div>
+    </div>
+    <div class="row">
+      <input class="sr" type="file" id="soundFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus">
+      <label class="btn" for="soundFile"><span>Pilih file suara</span><span class="jp">選ぶ</span></label>
+      <button class="btn" type="button" id="test"><span id="testTxt">Coba bunyikan</span><span class="jp" id="testJp">試聴</span></button>
+      <button class="btn" type="button" id="resetSound" hidden>Pakai nada bawaan</button>
+    </div>
+    <div class="field">
+      <label class="cap" for="vol">音量 · Volume</label>
+      <input type="range" id="vol" min="0" max="100" value="80">
+    </div>
+    <p class="hint">Pakai mp3, wav, ogg, atau m4a yang sudah kamu punya, misalnya rekaman suara karakter favoritmu. Aplikasi ini tidak menyertakan suara anime.</p>
+    <p class="msg" id="soundMsg" role="status"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="poolTitle">
+    <h2 class="st" id="poolTitle"><span class="jp">ランダム</span><span class="id">Daftar nada acak</span></h2>
+    <div id="poolList"></div>
+    <div class="row">
+      <input class="sr" type="file" id="poolFile" multiple accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus">
+      <label class="btn" for="poolFile"><span>Tambah file</span><span class="jp">追加</span></label>
+    </div>
+    <p class="hint">Alarm yang memilih "Nada acak dari daftar" akan memutar salah satu file ini setiap kali bunyi.</p>
+    <p class="msg" id="poolMsg" role="status"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="sleepTitle">
+    <h2 class="st" id="sleepTitle"><span class="jp">おやすみ・朝</span><span class="id">Tidur &amp; pagi</span></h2>
+    <label class="check" for="sleepOn">
+      <input type="checkbox" id="sleepOn">
+      <span>Ingatkan waktu tidur setiap malam</span>
+    </label>
+    <div class="field">
+      <label class="cap" for="sleepTime">Jam tidur</label>
+      <input type="time" id="sleepTime" value="22:30">
+    </div>
+    <p class="hint" id="sleepSum"></p>
+    <p class="hint">Pengingat muncul selama tab ini terbuka. Izinkan notifikasi di browser supaya juga muncul saat halaman ini tidak dilihat.</p>
+    <p class="msg" id="sleepMsg" role="status"></p>
+  </section>
+
 
   <section class="panel" aria-labelledby="dtTitle">
       <h2 class="st" id="dtTitle"><span class="jp">データ</span><span class="id">Data</span></h2>
@@ -510,6 +515,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     <div class="ring-time" id="ringTime">00:00</div>
     <div class="ring-label" id="ringLabel">Waktunya bangun!</div>
     <div class="ring-sub">起きる時間です</div>
+    <div class="ring-sub" id="ringMotive"></div>
     <div class="ring-actions">
       <div class="chal" id="chal" hidden>
         <div class="chal-info" id="chalInfo"></div>
@@ -518,6 +524,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
         <button class="btn primary block" type="button" id="chalBtn"><span id="chalBtnTxt">Ketuk di sini</span><span class="jp">挑戦</span></button>
       </div>
       <button class="btn primary block" type="button" id="stop"><span>Matikan</span><span class="jp">止める</span></button>
+      <button class="btn ondark block" type="button" id="fsBtn"><span>Layar penuh</span><span class="jp">全画面</span></button>
       <button class="btn ondark block" type="button" id="snooze"><span id="snoozeTxt">Tunda 5 menit</span><span class="jp">スヌーズ</span></button>
     </div>
   </div>
@@ -553,7 +560,17 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     ['起きる', 'okiru', 'bangun'],
     ['眠る', 'nemuru', 'tidur'],
     ['光', 'hikari', 'cahaya'],
-    ['おやすみ', 'oyasumi', 'selamat tidur']
+    ['おやすみ', 'oyasumi', 'selamat tidur'],
+    ['スヌーズ', 'sunuuzu', 'tunda, alarm berbunyi lagi beberapa menit'],
+    ['止める', 'tomeru', 'hentikan'],
+    ['チャレンジ', 'charenji', 'tantangan sebelum alarm bisa berhenti'],
+    ['計算', 'keisan', 'hitung'],
+    ['平日', 'heijitsu', 'hari kerja, Senin sampai Jumat'],
+    ['毎日', 'mainichi', 'setiap hari'],
+    ['二度寝', 'nidone', 'tidur lagi setelah bangun'],
+    ['朝活', 'asakatsu', 'kegiatan produktif di pagi hari'],
+    ['午前・午後', 'gozen, gogo', 'pagi dan sore, untuk format 12 jam'],
+    ['音量', 'onryou', 'volume']
   ];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -578,6 +595,8 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   var LIMIT = 0;
   var DC_KEY = 'alarmNadaAnime.defch';
   var LIM_KEY = 'alarmNadaAnime.limit';
+  var MOTIVE_KEY = 'alarmNadaAnime.motive';
+  var motive = true;
   var SLEEP_KEY = 'alarmNadaAnime.sleep';
   var sleep = { on: false, time: '22:30' };
   var sleepFiredDay = '';
@@ -630,6 +649,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); if (!Array.isArray(hist)) hist = []; } catch (e) { hist = []; }
     try { var sl = JSON.parse(localStorage.getItem(SLEEP_KEY) || 'null'); if (sl) sleep = { on: !!sl.on, time: sl.time || '22:30' }; } catch (e) {}
     try { DEF_CH = localStorage.getItem(DC_KEY) || 'none'; LIMIT = +(localStorage.getItem(LIM_KEY) || 0) || 0; } catch (e) {}
+    try { motive = localStorage.getItem(MOTIVE_KEY) !== '0'; } catch (e) {}
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify({ alarms: alarms, vol: vol })); } catch (e) {}
@@ -935,6 +955,10 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     $('ringTime').innerHTML = timeHTML(p[0], p[1]);
     $('ringLabel').textContent = a.label || 'Waktunya bangun!';
     $('ring').hidden = false;
+    var mo = MORNING[Math.floor(Date.now() / 86400000) % MORNING.length];
+    $('ringMotive').hidden = !motive;
+    $('ringMotive').textContent = motive ? mo[0] + ' · ' + mo[2] : '';
+    enterFull();
     setupChallenge(a);
     startSound(urlFor(a));
     try { $('stop').focus(); } catch (e) {}
@@ -1136,6 +1160,29 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     renderSleep();
   });
 
+  /* ---------- layar penuh dan motivasi ---------- */
+  var MORNING = [
+    ['一日の始まりは笑顔から', 'Ichijitsu no hajimari wa egao kara', 'Awali hari dengan senyuman'],
+    ['小さな一歩が大きな変化に', 'Chiisana ippo ga ookina henka ni', 'Langkah kecil menjadi perubahan besar'],
+    ['朝の光は希望の光', 'Asa no hikari wa kibou no hikari', 'Cahaya pagi adalah cahaya harapan'],
+    ['やればできる', 'Yareba dekiru', 'Kalau mau, pasti bisa'],
+    ['今日の自分を超えよう', 'Kyou no jibun o koeyou', 'Lampaui dirimu hari ini'],
+    ['早寝早起き', 'Hayane hayaoki', 'Tidur cepat, bangun cepat'],
+    ['夢は逃げない', 'Yume wa nigenai', 'Mimpi tidak akan lari']
+  ];
+  function enterFull() {
+    // Browser hanya mengizinkan layar penuh setelah sentuhan, jadi kalau ditolak tombol Layar penuh tetap ada.
+    try {
+      var el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(function () {});
+    } catch (e) {}
+  }
+  $('fsBtn').addEventListener('click', enterFull);
+  $('motive').addEventListener('change', function (e) {
+    motive = e.target.checked;
+    try { localStorage.setItem(MOTIVE_KEY, motive ? '1' : '0'); } catch (x) {}
+  });
+
   /* ---------- preferensi tambahan ---------- */
   function limitReached(a) { return LIMIT > 0 && (a.snoozeCount || 0) >= LIMIT; }
   function applyPrefs() {
@@ -1145,6 +1192,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     if (c) c.checked = true;
     var l = document.querySelector('input[name=lim][value="' + LIMIT + '"]');
     if (l) l.checked = true;
+    $('motive').checked = motive;
   }
   document.querySelectorAll('input[name=defch]').forEach(function (r) {
     r.addEventListener('change', function () {
