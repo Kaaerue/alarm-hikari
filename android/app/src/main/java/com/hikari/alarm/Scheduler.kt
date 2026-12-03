@@ -58,7 +58,10 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED -> Scheduler.rescheduleAll(context)
+            Intent.ACTION_TIMEZONE_CHANGED -> {
+                Scheduler.rescheduleAll(context)
+                SleepReminder.schedule(context)
+            }
         }
     }
 }

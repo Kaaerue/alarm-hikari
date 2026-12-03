@@ -90,7 +90,8 @@ class RingService : Service() {
     }
 
     private fun startSound(alarm: Alarm) {
-        val mp = SoundPlayer.create(this, alarm.soundUri, true) ?: return
+        val pick = if (alarm.randomSound) AlarmStore.pool(this).randomOrNull()?.first else null
+        val mp = SoundPlayer.create(this, pick ?: alarm.soundUri, true) ?: return
         player = mp
         if (alarm.fadeIn) {
             volume = 0.15f
@@ -233,8 +234,13 @@ class RingService : Service() {
             .setAutoCancel(false)
             .setFullScreenIntent(ring, true)
             .setContentIntent(ring)
-            .addAction(0, "スヌーズ · Tunda $minutes menit", snooze)
-            .addAction(0, "止める · Matikan", stop)
+            .apply {
+                // Dengan tantangan bangun, alarm hanya bisa berhenti lewat layar tantangan.
+                if (a.challenge == "none") {
+                    addAction(0, "スヌーズ · Tunda $minutes menit", snooze)
+                    addAction(0, "止める · Matikan", stop)
+                }
+            }
             .build()
     }
 }

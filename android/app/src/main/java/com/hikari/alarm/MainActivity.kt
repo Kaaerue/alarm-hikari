@@ -455,6 +455,8 @@ fun EditorScreen(
     var soundName by remember { mutableStateOf(initial.soundName) }
     var vibrate by remember { mutableStateOf(initial.vibrate) }
     var fadeIn by remember { mutableStateOf(initial.fadeIn) }
+    var challenge by remember { mutableStateOf(initial.challenge) }
+    var randomSound by remember { mutableStateOf(initial.randomSound) }
 
     val preview = remember { SoundPreview(ctx.applicationContext) }
     DisposableEffect(Unit) { onDispose { preview.stop() } }
@@ -547,7 +549,20 @@ fun EditorScreen(
                     soundName = null
                 }, Modifier.fillMaxWidth(), compact = true, height = 40.dp)
             }
+            if (AlarmStore.pool(ctx).isNotEmpty()) {
+                SwitchRow("ランダム", "Acak dari daftar", "Pilih salah satu nada dari daftar setiap kali bunyi", randomSound) { randomSound = it }
+            }
             Muted("Pakai mp3, wav, ogg, atau m4a yang sudah kamu punya. Volume mengikuti volume alarm di HP. Aplikasi ini tidak menyertakan suara anime.")
+        }
+
+        Panel {
+            SectionTitle("チャレンジ", "Tantangan bangun")
+            val modes = listOf("none", "tap", "math")
+            SegRow(
+                listOf("なし" to "Tanpa", "タップ" to "Ketuk 10x", "計算" to "Hitung 3"),
+                modes.indexOf(challenge).coerceAtLeast(0),
+            ) { challenge = modes[it] }
+            Muted("Alarm baru berhenti setelah tantangan ini selesai, bukan dengan tombol biasa.")
         }
 
         Panel {
@@ -570,6 +585,8 @@ fun EditorScreen(
                         soundName = soundName,
                         vibrate = vibrate,
                         fadeIn = fadeIn,
+                        challenge = challenge,
+                        randomSound = randomSound,
                     )
                 )
             }, Modifier.weight(1f), primary = true, jp = "保存")

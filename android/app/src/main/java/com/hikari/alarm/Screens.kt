@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
@@ -356,6 +357,23 @@ fun SettingsScreen(
     var defFade by remember { mutableStateOf(AlarmStore.bool(ctx, Pref.DEF_FADE, true)) }
     var defSound by remember { mutableStateOf(AlarmStore.str(ctx, Pref.DEF_SOUND_NAME)) }
     var confirm by remember { mutableStateOf(false) }
+    var sleepOn by remember { mutableStateOf(AlarmStore.bool(ctx, Pref.SLEEP_ON, false)) }
+    var sleepTime by remember { mutableStateOf(AlarmStore.str(ctx, Pref.SLEEP_TIME) ?: "22:30") }
+    var pool by remember { mutableStateOf(AlarmStore.pool(ctx)) }
+    val poolPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            val list = pool.toMutableList()
+            uris.forEach { uri ->
+                try {
+                    ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                } catch (_: Exception) {
+                }
+                list.add(uri.toString() to (displayName(ctx, uri) ?: "Nada"))
+            }
+            AlarmStore.savePool(ctx, list)
+            pool = list
+        }
+    }
     var refresh by remember { mutableIntStateOf(0) }
 
     val owner = LocalLifecycleOwner.current
@@ -502,6 +520,56 @@ fun SettingsScreen(
                         Uri.parse("package:${ctx.packageName}")))
                 }
                 Muted("Kalau alarm tidak bunyi di HP tertentu, izinkan Alarm Hikari berjalan tanpa pembatasan baterai.")
+            }
+        }
+        item {
+            Panel {
+                SectionTitle("おやすみ", "Pengingat tidur")
+                SettingSwitch("おやすみ", "Ingatkan waktu tidur", sleepOn) {
+                    sleepOn = it
+                    AlarmStore.putBool(ctx, Pref.SLEEP_ON, it)
+                    SleepReminder.schedule(ctx)
+                }
+                val presets = listOf("21:30", "22:00", "22:30", "23:00")
+                Cap("Jam tidur")
+                SegRow(
+                    presets.map { it to it.replace(":", ".") },
+                    presets.indexOf(sleepTime),
+                ) {
+                    sleepTime = presets[it]
+                    AlarmStore.putStr(ctx, Pref.SLEEP_TIME, sleepTime)
+                    SleepReminder.schedule(ctx)
+                }
+                Muted(SleepReminder.summary(ctx, is24h))
+            }
+        }
+        item {
+            Panel {
+                SectionTitle("ランダム", "Daftar nada acak")
+                Muted("Tambahkan beberapa file suara. Alarm yang memilih Acak dari daftar akan memutar salah satunya.")
+                if (pool.isEmpty()) {
+                    Muted("Belum ada nada di daftar.")
+                } else {
+                    pool.forEachIndexed { i, p ->
+                        if (i > 0) HorizontalDivider(color = c.line)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                p.second, color = c.fg, fontSize = 15.sp,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            HButton(
+                                "Hapus", {
+                                    val l = pool.toMutableList().also { it.removeAt(i) }
+                                    AlarmStore.savePool(ctx, l)
+                                    pool = l
+                                },
+                                compact = true, danger = true, height = 36.dp,
+                            )
+                        }
+                    }
+                }
+                HButton("Tambah file", { poolPicker.launch(arrayOf("audio/*")) }, Modifier.fillMaxWidth(), compact = true, jp = "追加")
             }
         }
         item {

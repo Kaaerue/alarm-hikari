@@ -38,6 +38,10 @@ data class Alarm(
     val vibrate: Boolean = true,
     val fadeIn: Boolean = true,
     val snoozeUntil: Long = 0L,
+    /** "none", "tap" (ketuk 10 kali), atau "math" (jawab 3 soal). */
+    val challenge: String = "none",
+    /** Pilih salah satu nada dari daftar acak setiap kali bunyi. */
+    val randomSound: Boolean = false,
 ) {
     val timeText: String get() = String.format(Locale.US, "%02d:%02d", hour, minute)
 
@@ -140,6 +144,25 @@ object AlarmStore {
         return id
     }
 
+    /** Daftar nada untuk mode acak: pasangan (uri, nama). */
+    @Synchronized
+    fun pool(ctx: Context): List<Pair<String, String>> = try {
+        val arr = JSONArray(prefs(ctx).getString("sound_pool", "[]") ?: "[]")
+        (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            o.getString("uri") to o.optString("name", "Nada")
+        }
+    } catch (e: Exception) {
+        emptyList()
+    }
+
+    @Synchronized
+    fun savePool(ctx: Context, list: List<Pair<String, String>>) {
+        val arr = JSONArray()
+        list.forEach { arr.put(JSONObject().put("uri", it.first).put("name", it.second)) }
+        prefs(ctx).edit().putString("sound_pool", arr.toString()).apply()
+    }
+
     fun int(ctx: Context, key: String, def: Int): Int = prefs(ctx).getInt(key, def)
 
     fun putInt(ctx: Context, key: String, v: Int) {
@@ -188,6 +211,8 @@ object AlarmStore {
                     put("vibrate", a.vibrate)
                     put("fadeIn", a.fadeIn)
                     put("snoozeUntil", a.snoozeUntil)
+                    put("challenge", a.challenge)
+                    put("randomSound", a.randomSound)
                 }
             )
         }
@@ -211,6 +236,8 @@ object AlarmStore {
                 vibrate = o.optBoolean("vibrate", true),
                 fadeIn = o.optBoolean("fadeIn", true),
                 snoozeUntil = o.optLong("snoozeUntil", 0L),
+                challenge = o.optString("challenge", "none"),
+                randomSound = o.optBoolean("randomSound", false),
             )
         }
     } catch (e: Exception) {
@@ -227,4 +254,6 @@ object Pref {
     const val DEF_FADE = "def_fade"
     const val DEF_SOUND_URI = "def_sound_uri"
     const val DEF_SOUND_NAME = "def_sound_name"
+    const val SLEEP_ON = "sleep_on"
+    const val SLEEP_TIME = "sleep_time" // "HH:mm"
 }

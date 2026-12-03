@@ -32,7 +32,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -92,6 +101,7 @@ class RingActivity : ComponentActivity() {
         val is24h = AlarmStore.is24h(this)
         val (hello, helloId) = greetingJp(hour)
         val label = alarm?.label?.ifBlank { null }
+        val challenge = alarm?.challenge ?: "none"
         val snoozeMin = AlarmStore.snoozeMinutes(this)
 
         setContent {
@@ -103,6 +113,7 @@ class RingActivity : ComponentActivity() {
                     helloId = helloId,
                     label = label,
                     snoozeMinutes = snoozeMin,
+                    challenge = challenge,
                     onStop = { sendToService(RingService.ACTION_STOP) },
                     onSnooze = { sendToService(RingService.ACTION_SNOOZE) },
                 )
@@ -128,6 +139,7 @@ fun RingScreen(
     helloId: String,
     label: String?,
     snoozeMinutes: Int,
+    challenge: String,
     onStop: () -> Unit,
     onSnooze: () -> Unit,
 ) {
@@ -171,11 +183,17 @@ fun RingScreen(
                 )
                 Text("起きる時間です", color = c.heroMuted, fontFamily = Mincho, fontSize = 16.sp)
                 Box(Modifier.size(8.dp))
-                HButton("Matikan", onStop, Modifier.fillMaxWidth(), primary = true, jp = "止める", height = 58.dp)
-                HButton(
-                    "Tunda $snoozeMinutes menit", onSnooze, Modifier.fillMaxWidth(),
-                    onDark = true, jp = "スヌーズ", height = 58.dp,
-                )
+                when (challenge) {
+                    "tap" -> TapChallenge(onStop)
+                    "math" -> MathChallenge(onStop)
+                    else -> HButton("Matikan", onStop, Modifier.fillMaxWidth(), primary = true, jp = "止める", height = 58.dp)
+                }
+                if (challenge == "none") {
+                    HButton(
+                        "Tunda $snoozeMinutes menit", onSnooze, Modifier.fillMaxWidth(),
+                        onDark = true, jp = "スヌーズ", height = 58.dp,
+                    )
+                }
             }
         }
     }
@@ -206,4 +224,65 @@ private fun Sun() {
         }
         SunBadge(size = 56.dp)
     }
+}
+
+/** Tantangan: ketuk 10 kali untuk berhenti. */
+@Composable
+private fun TapChallenge(onDone: () -> Unit) {
+    val c = Hikari.c
+    var taps by remember { mutableIntStateOf(0) }
+    val goal = 10
+    Text("$taps / $goal", color = c.heroMuted, fontSize = 15.sp)
+    HButton(
+        "Ketuk di sini", { taps++; if (taps >= goal) onDone() },
+        Modifier.fillMaxWidth(), primary = true, jp = "タップ", height = 68.dp,
+    )
+}
+
+/** Tantangan: jawab 3 soal perkalian sederhana untuk berhenti. */
+@Composable
+private fun MathChallenge(onDone: () -> Unit) {
+    val c = Hikari.c
+    var step by remember { mutableIntStateOf(0) }
+    var a by remember { mutableIntStateOf((2..9).random()) }
+    var b by remember { mutableIntStateOf((2..9).random()) }
+    var input by remember { mutableStateOf("") }
+    var wrong by remember { mutableStateOf(false) }
+    val total = 3
+
+    Text("$a × $b = ?", color = c.heroFg, fontSize = 36.sp, fontWeight = FontWeight.Bold)
+    OutlinedTextField(
+        value = input,
+        onValueChange = { input = it.filter(Char::isDigit).take(4) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = c.heroFg,
+            unfocusedTextColor = c.heroFg,
+            focusedBorderColor = c.accent,
+            unfocusedBorderColor = c.heroMuted,
+            cursorColor = c.accent,
+        ),
+    )
+    HButton(
+        "Jawab", {
+            if (input.toIntOrNull() == a * b) {
+                wrong = false
+                if (step + 1 >= total) {
+                    onDone()
+                } else {
+                    step++
+                    a = (2..9).random(); b = (2..9).random(); input = ""
+                }
+            } else {
+                wrong = true
+                a = (2..9).random(); b = (2..9).random(); input = ""
+            }
+        },
+        Modifier.fillMaxWidth(), primary = true, jp = "計算", height = 60.dp,
+    )
+    Text("Soal ${step + 1} dari $total", color = c.heroMuted, fontSize = 14.sp)
+    if (wrong) Text("Salah, coba soal baru.", color = c.heroFg, fontSize = 14.sp)
 }

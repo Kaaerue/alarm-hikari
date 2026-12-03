@@ -52,6 +52,10 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".SleepReceiver"
+            android:exported="false" />
+
         <service
             android:name=".RingService"
             android:exported="false"
