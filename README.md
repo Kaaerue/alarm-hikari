@@ -27,3 +27,9 @@ Aplikasi ini tidak menyertakan suara anime. Pakai file milikmu sendiri.
 
 ## Build lewat GitHub Actions
 Setiap push ke `main` yang mengubah folder `android/` otomatis membangun APK debug dan memperbarui Release bernama "Build terbaru" (tag `latest`) dengan APK-nya. Unduh dari tab Releases. APK juga ada di Actions > run terbaru > Artifacts. Untuk Release versi tetap, buat tag, misalnya `git tag v1.0 && git push origin v1.0`. Bisa juga dijalankan manual lewat Actions > Build Android APK > Run workflow.
+
+## Fitur tambahan
+
+- **Tantangan bangun**: pilih untuk tiap alarm, なし (tanpa), タップ (ketuk 10 kali), atau 計算 (jawab 3 soal perkalian). Dengan tantangan aktif, tombol matikan dan tunda disembunyikan.
+- **Nada acak**: simpan beberapa file suara di Setelan, lalu nyalakan "Nada acak dari daftar" di alarm.
+- **おやすみ**: pengingat tidur harian dengan jam yang bisa diatur, dan ringkasan jam bangun berikutnya.

@@ -255,6 +255,11 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   .alarm { grid-template-columns: minmax(0, 1fr) auto; }
   .alarm .btn { grid-column: 1 / -1; justify-self: start; }
 }
+.chal { display: grid; gap: 10px; width: 100%; }
+.chal[hidden], .chal-in[hidden], .chal-q[hidden] { display: none !important; }
+.chal-info { font-size: .9rem; opacity: .85; text-align: center; }
+.chal-q { font-size: 2.4rem; font-weight: 700; text-align: center; }
+.chal-in { width: 100%; font-size: 1.6rem; font-weight: 700; font-family: inherit; text-align: center; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: inherit; }
 </style>
 
 <main class="wrap">
@@ -302,6 +307,18 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
       </div>
       <p class="hint">Tanpa hari yang dipilih, alarm berbunyi sekali saja lalu mati.</p>
     </div>
+    <div class="field">
+      <span class="cap" id="chalLabel">チャレンジ · Tantangan bangun</span>
+      <div class="seg three" role="radiogroup" aria-labelledby="chalLabel">
+        <input class="sr" type="radio" name="chal" id="ch0" value="none" checked><label for="ch0"><span class="k">なし</span><span class="n">Tanpa</span></label>
+        <input class="sr" type="radio" name="chal" id="ch1" value="tap"><label for="ch1"><span class="k">タップ</span><span class="n">Ketuk 10x</span></label>
+        <input class="sr" type="radio" name="chal" id="ch2" value="math"><label for="ch2"><span class="k">計算</span><span class="n">Hitung 3</span></label>
+      </div>
+    </div>
+    <label class="check" for="newRandom">
+      <input type="checkbox" id="newRandom">
+      <span>Nada acak dari daftar di Setelan</span>
+    </label>
     <div class="row">
       <button class="btn primary" type="submit"><span>Pasang alarm</span><span class="jp">設定</span></button>
       <button class="btn" type="button" id="plus1">Set 1 menit dari sekarang</button>
@@ -386,6 +403,32 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     <p class="msg" id="soundMsg" role="status"></p>
   </section>
 
+  <section class="panel" aria-labelledby="poolTitle">
+    <h2 class="st" id="poolTitle"><span class="jp">ランダム</span><span class="id">Daftar nada acak</span></h2>
+    <div id="poolList"></div>
+    <div class="row">
+      <input class="sr" type="file" id="poolFile" multiple accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus">
+      <label class="btn" for="poolFile"><span>Tambah file</span><span class="jp">追加</span></label>
+    </div>
+    <p class="hint">Alarm yang memilih "Nada acak dari daftar" akan memutar salah satu file ini setiap kali bunyi.</p>
+    <p class="msg" id="poolMsg" role="status"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="sleepTitle">
+    <h2 class="st" id="sleepTitle"><span class="jp">おやすみ</span><span class="id">Pengingat tidur</span></h2>
+    <label class="check" for="sleepOn">
+      <input type="checkbox" id="sleepOn">
+      <span>Ingatkan waktu tidur setiap malam</span>
+    </label>
+    <div class="field">
+      <label class="cap" for="sleepTime">Jam tidur</label>
+      <input type="time" id="sleepTime" value="22:30">
+    </div>
+    <p class="hint" id="sleepSum"></p>
+    <p class="hint">Pengingat muncul selama tab ini terbuka. Izinkan notifikasi di browser supaya juga muncul saat halaman ini tidak dilihat.</p>
+    <p class="msg" id="sleepMsg" role="status"></p>
+  </section>
+
   <section class="panel" aria-labelledby="setTitle">
     <h2 class="st" id="setTitle"><span class="jp">設定</span><span class="id">Pengaturan</span></h2>
     <div class="field">
@@ -446,6 +489,12 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     <div class="ring-label" id="ringLabel">Waktunya bangun!</div>
     <div class="ring-sub">起きる時間です</div>
     <div class="ring-actions">
+      <div class="chal" id="chal" hidden>
+        <div class="chal-info" id="chalInfo"></div>
+        <div class="chal-q" id="chalQ" hidden></div>
+        <input class="chal-in" id="chalIn" type="text" inputmode="numeric" autocomplete="off" hidden>
+        <button class="btn primary block" type="button" id="chalBtn"><span id="chalBtnTxt">Ketuk di sini</span><span class="jp">挑戦</span></button>
+      </div>
       <button class="btn primary block" type="button" id="stop"><span>Matikan</span><span class="jp">止める</span></button>
       <button class="btn ondark block" type="button" id="snooze"><span id="snoozeTxt">Tunda 5 menit</span><span class="jp">スヌーズ</span></button>
     </div>
@@ -502,6 +551,11 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   var ringing = null;
   var testing = false;
   var playingSound = false;
+  var pool = [];
+  var SLEEP_KEY = 'alarmNadaAnime.sleep';
+  var sleep = { on: false, time: '22:30' };
+  var sleepFiredDay = '';
+  var chalState = { mode: 'none', taps: 0, step: 0, a: 0, b: 0 };
   var audioCtx = null;
   var synthTimer = null;
   var wakeLock = null;
@@ -548,6 +602,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     try { is24 = localStorage.getItem(FMT_KEY) !== '12'; } catch (e) {}
     try { var sz = +localStorage.getItem(SNZ_KEY); if (sz === 10 || sz === 15) SNOOZE = sz; } catch (e) {}
     try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); if (!Array.isArray(hist)) hist = []; } catch (e) { hist = []; }
+    try { var sl = JSON.parse(localStorage.getItem(SLEEP_KEY) || 'null'); if (sl) sleep = { on: !!sl.on, time: sl.time || '22:30' }; } catch (e) {}
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify({ alarms: alarms, vol: vol })); } catch (e) {}
@@ -639,12 +694,12 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   function stopSynth() {
     if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
   }
-  function startSound() {
+  function startSound(url) {
     playingSound = true;
-    if (sound.url) {
-      if (audioEl.getAttribute('data-src') !== sound.url) {
-        audioEl.src = sound.url;
-        audioEl.setAttribute('data-src', sound.url);
+    if (url) {
+      if (audioEl.getAttribute('data-src') !== url) {
+        audioEl.src = url;
+        audioEl.setAttribute('data-src', url);
       }
       audioEl.muted = false;
       audioEl.volume = vol;
@@ -852,7 +907,8 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     $('ringTime').innerHTML = timeHTML(p[0], p[1]);
     $('ringLabel').textContent = a.label || 'Waktunya bangun!';
     $('ring').hidden = false;
-    startSound();
+    setupChallenge(a);
+    startSound(urlFor(a));
     try { $('stop').focus(); } catch (e) {}
   }
   function endRing() {
@@ -866,7 +922,12 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   function tick() {
     var now = new Date();
     updateClock(now);
-    if (now.getMinutes() !== lastMinute) { lastMinute = now.getMinutes(); render(); renderDash(); } else { updateNext(now); }
+    if (now.getMinutes() !== lastMinute) { lastMinute = now.getMinutes(); render(); renderDash(); renderSleep(); } else { updateNext(now); }
+    var sp = parse(sleep.time);
+    if (sleep.on && sp[0] === now.getHours() && sp[1] === now.getMinutes() && sleepFiredDay !== now.toDateString()) {
+      sleepFiredDay = now.toDateString();
+      sleepNotify();
+    }
     if (ringing) return;
     for (var i = 0; i < alarms.length; i++) {
       var a = alarms[i];
@@ -902,13 +963,158 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     });
   }
 
+  /* ---------- tantangan bangun ---------- */
+  function pickedChallenge() {
+    var r = document.querySelector('input[name=chal]:checked');
+    return r ? r.value : 'none';
+  }
+  function setupChallenge(a) {
+    var mode = (a && a.challenge) || 'none';
+    var on = mode !== 'none';
+    chalState = { mode: mode, taps: 0, step: 0, a: 0, b: 0 };
+    $('stop').hidden = on;
+    $('snooze').hidden = on;
+    $('chal').hidden = !on;
+    $('chalQ').hidden = mode !== 'math';
+    $('chalIn').hidden = mode !== 'math';
+    $('chalIn').value = '';
+    if (mode === 'tap') {
+      $('chalInfo').textContent = 'Ketuk 10 kali untuk berhenti · 0 / 10';
+      $('chalBtnTxt').textContent = 'Ketuk di sini';
+    } else if (mode === 'math') {
+      nextMath();
+    }
+  }
+  function nextMath() {
+    chalState.a = 2 + Math.floor(Math.random() * 8);
+    chalState.b = 2 + Math.floor(Math.random() * 8);
+    $('chalQ').textContent = chalState.a + ' × ' + chalState.b + ' = ?';
+    $('chalIn').value = '';
+    $('chalInfo').textContent = 'Jawab 3 soal untuk berhenti · soal ' + (chalState.step + 1) + ' dari 3';
+    $('chalBtnTxt').textContent = 'Jawab';
+  }
+  function userStop() {
+    record('stopped');
+    if (ringing) ringing.snoozeUntil = null;
+    endRing();
+  }
+  $('chalBtn').addEventListener('click', function () {
+    if (!ringing) return;
+    if (chalState.mode === 'tap') {
+      chalState.taps++;
+      $('chalInfo').textContent = 'Ketuk 10 kali untuk berhenti · ' + chalState.taps + ' / 10';
+      if (chalState.taps >= 10) userStop();
+    } else if (chalState.mode === 'math') {
+      if (+$('chalIn').value === chalState.a * chalState.b) {
+        chalState.step++;
+        if (chalState.step >= 3) { userStop(); return; }
+        nextMath();
+      } else {
+        nextMath();
+        $('chalInfo').textContent = 'Salah, coba soal baru · soal ' + (chalState.step + 1) + ' dari 3';
+      }
+    }
+  });
+  $('chalIn').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('chalBtn').click();
+  });
+
+  /* ---------- daftar nada acak ---------- */
+  function urlFor(a) {
+    if (a && a.randomSound && pool.length) return pool[Math.floor(Math.random() * pool.length)].url;
+    return sound.url;
+  }
+  function poolMsg(text, isErr) {
+    var el = $('poolMsg');
+    el.textContent = text || '';
+    el.className = 'msg' + (isErr ? ' err' : '');
+  }
+  function savePool() {
+    return idbSet('pool', pool.map(function (p) { return { name: p.name, blob: p.blob }; })).catch(function () {
+      poolMsg('Daftar nada tidak bisa disimpan di browser ini.', true);
+    });
+  }
+  function renderPool() {
+    var box = $('poolList');
+    if (!pool.length) { box.innerHTML = '<p class="hint">Belum ada nada di daftar.</p>'; return; }
+    box.innerHTML = pool.map(function (p, i) {
+      return '<div class="row" style="justify-content:space-between;align-items:center"><span>' + esc(p.name) +
+        '</span><button class="btn danger" type="button" data-pool="' + i + '"><span>Hapus</span></button></div>';
+    }).join('');
+  }
+  $('poolList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pool]');
+    if (!b) return;
+    var i = +b.getAttribute('data-pool');
+    if (pool[i]) { try { URL.revokeObjectURL(pool[i].url); } catch (x) {} }
+    pool.splice(i, 1);
+    savePool();
+    renderPool();
+  });
+  $('poolFile').addEventListener('change', function (e) {
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    files.forEach(function (f) { pool.push({ name: f.name, blob: f, url: URL.createObjectURL(f) }); });
+    renderPool();
+    poolMsg(files.length + ' nada ditambahkan.');
+    savePool();
+  });
+
+  /* ---------- pengingat tidur ---------- */
+  function sleepMsg(text) {
+    var el = $('sleepMsg');
+    el.textContent = text || '';
+  }
+  function saveSleep() {
+    try { localStorage.setItem(SLEEP_KEY, JSON.stringify(sleep)); } catch (e) {}
+  }
+  function renderSleep() {
+    $('sleepOn').checked = sleep.on;
+    $('sleepTime').value = sleep.time;
+    var h = parse(sleep.time);
+    var bed = new Date();
+    bed.setHours(h[0], h[1], 0, 0);
+    if (bed <= new Date()) bed.setDate(bed.getDate() + 1);
+    var next = alarms.filter(function (a) { return a.on; })
+      .map(function (a) { return { a: a, at: nextOcc(a, bed) }; })
+      .sort(function (x, y) { return x.at - y.at; })[0];
+    $('sleepSum').textContent = next
+      ? 'Bangun ' + hm(next.at.getHours(), next.at.getMinutes()) + ' · tidur ' + fmtDur(next.at - bed)
+      : 'Belum ada alarm aktif untuk dihitung.';
+  }
+  function sleepNotify() {
+    var body = 'Selamat tidur. Jangan lupa alarm besokmu.';
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification('おやすみ · Waktunya tidur', { body: body }); } catch (e) {}
+    }
+    sleepMsg(body);
+  }
+  $('sleepOn').addEventListener('change', function (e) {
+    sleep.on = e.target.checked;
+    if (sleep.on && 'Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().then(function (p) {
+        sleepMsg(p === 'granted' ? 'Notifikasi diizinkan.' : 'Notifikasi tidak diizinkan. Pengingat hanya muncul di halaman ini.');
+      }).catch(function () {});
+    }
+    saveSleep();
+    renderSleep();
+  });
+  $('sleepTime').addEventListener('change', function (e) {
+    if (!e.target.value) return;
+    sleep.time = e.target.value;
+    sleepFiredDay = '';
+    saveSleep();
+    renderSleep();
+  });
+
   /* ---------- event ---------- */
   $('addForm').addEventListener('submit', function (e) {
     e.preventDefault();
     unlock();
     var t = getTime();
     var now = new Date();
-    var a = { id: uid(), time: t, label: $('newLabel').value.trim().slice(0, 40), days: pickedDays(), on: true };
+    var a = { id: uid(), time: t, label: $('newLabel').value.trim().slice(0, 40), days: pickedDays(), on: true, challenge: pickedChallenge(), randomSound: $('newRandom').checked && pool.length > 0 };
     arm(a, now);
     alarms.push(a);
     alarms.sort(function (x, y) { return x.time.localeCompare(y.time); });
@@ -990,7 +1196,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   $('test').addEventListener('click', function () {
     if (ringing) return;
     if (testing) { stopSound(); setTesting(false); return; }
-    startSound();
+    startSound(sound.url);
     setTesting(true);
   });
   $('vol').addEventListener('input', function (e) {
@@ -998,11 +1204,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     audioEl.volume = vol;
     save();
   });
-  $('stop').addEventListener('click', function () {
-    record('stopped');
-    if (ringing) ringing.snoozeUntil = null;
-    endRing();
-  });
+  $('stop').addEventListener('click', userStop);
   $('snooze').addEventListener('click', function () {
     record('snoozed');
     if (ringing) {
@@ -1149,6 +1351,11 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     idbGet('sound').then(function (rec) {
       if (rec && rec.blob) setSound(rec.name, URL.createObjectURL(rec.blob));
     }).catch(function () {});
+    idbGet('pool').then(function (list) {
+      pool = (Array.isArray(list) ? list : []).map(function (p) { return { name: p.name, blob: p.blob, url: URL.createObjectURL(p.blob) }; });
+      renderPool();
+    }).catch(function () {});
+    renderSleep();
   } catch (e) {}
 })();
 </script>
