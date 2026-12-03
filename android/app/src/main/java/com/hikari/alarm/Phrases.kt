@@ -43,7 +43,6 @@ val MORNING = listOf(
 
 fun morningLine(): Phrase = MORNING[LocalDate.now().dayOfYear % MORNING.size]
 
-data class Term(val jp: String, val romaji: String, val id: String)
 
 val GLOSSARY = listOf(
     Term("目覚まし", "mezamashi", "alarm, pembangun tidur"),
