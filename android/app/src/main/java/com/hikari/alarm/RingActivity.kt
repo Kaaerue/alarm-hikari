@@ -103,6 +103,7 @@ class RingActivity : ComponentActivity() {
         val label = alarm?.label?.ifBlank { null }
         val challenge = alarm?.challenge ?: "none"
         val snoozeMin = AlarmStore.snoozeMinutes(this)
+        val canSnooze = AlarmStore.snoozeLimit(this).let { it == 0 || (alarm?.snoozeCount ?: 0) < it }
 
         setContent {
             HikariTheme(resolveDark(AlarmStore.int(this@RingActivity, Pref.THEME, 0))) {
@@ -114,6 +115,7 @@ class RingActivity : ComponentActivity() {
                     label = label,
                     snoozeMinutes = snoozeMin,
                     challenge = challenge,
+                    canSnooze = canSnooze,
                     onStop = { sendToService(RingService.ACTION_STOP) },
                     onSnooze = { sendToService(RingService.ACTION_SNOOZE) },
                 )
@@ -140,6 +142,7 @@ fun RingScreen(
     label: String?,
     snoozeMinutes: Int,
     challenge: String,
+    canSnooze: Boolean,
     onStop: () -> Unit,
     onSnooze: () -> Unit,
 ) {
@@ -188,7 +191,7 @@ fun RingScreen(
                     "math" -> MathChallenge(onStop)
                     else -> HButton("Matikan", onStop, Modifier.fillMaxWidth(), primary = true, jp = "止める", height = 58.dp)
                 }
-                if (challenge == "none") {
+                if (challenge == "none" && canSnooze) {
                     HButton(
                         "Tunda $snoozeMinutes menit", onSnooze, Modifier.fillMaxWidth(),
                         onDark = true, jp = "スヌーズ", height = 58.dp,

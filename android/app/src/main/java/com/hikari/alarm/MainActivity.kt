@@ -219,6 +219,7 @@ fun AlarmApp(themeMode: Int, onThemeMode: (Int) -> Unit) {
                             id = -1, hour = 6, minute = 0, days = emptySet(),
                             vibrate = AlarmStore.bool(ctx, Pref.DEF_VIBRATE, true),
                             fadeIn = AlarmStore.bool(ctx, Pref.DEF_FADE, true),
+                            challenge = AlarmStore.str(ctx, Pref.DEF_CHALLENGE) ?: "none",
                             soundUri = AlarmStore.str(ctx, Pref.DEF_SOUND_URI),
                             soundName = AlarmStore.str(ctx, Pref.DEF_SOUND_NAME),
                         )
@@ -499,6 +500,11 @@ fun EditorScreen(
                 TimeInput(state = tps)
             }
             Cap("ラベル · Nama alarm (opsional)")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("学校" to "Kuliah", "仕事" to "Kerja", "散歩" to "Jalan", "朝活" to "Bangun pagi").forEach { (jp, id) ->
+                    HButton(id, { label = "$jp · $id" }, Modifier.weight(1f), compact = true, jp = jp)
+                }
+            }
             OutlinedTextField(
                 value = label,
                 onValueChange = { label = it.take(40) },

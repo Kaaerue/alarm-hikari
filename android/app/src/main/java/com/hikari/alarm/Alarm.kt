@@ -42,6 +42,8 @@ data class Alarm(
     val challenge: String = "none",
     /** Pilih salah satu nada dari daftar acak setiap kali bunyi. */
     val randomSound: Boolean = false,
+    /** Jumlah tunda yang sudah dipakai untuk satu kali bunyi. */
+    val snoozeCount: Int = 0,
 ) {
     val timeText: String get() = String.format(Locale.US, "%02d:%02d", hour, minute)
 
@@ -191,6 +193,9 @@ object AlarmStore {
 
     fun snoozeMinutes(ctx: Context): Int = prefs(ctx).getInt(KEY_SNOOZE, 5)
 
+    /** Batas tunda per kali bunyi. 0 berarti tanpa batas. */
+    fun snoozeLimit(ctx: Context): Int = int(ctx, Pref.SNOOZE_LIMIT, 0)
+
     fun setSnoozeMinutes(ctx: Context, minutes: Int) {
         prefs(ctx).edit().putInt(KEY_SNOOZE, minutes).apply()
     }
@@ -213,6 +218,7 @@ object AlarmStore {
                     put("snoozeUntil", a.snoozeUntil)
                     put("challenge", a.challenge)
                     put("randomSound", a.randomSound)
+                    put("snoozeCount", a.snoozeCount)
                 }
             )
         }
@@ -238,6 +244,7 @@ object AlarmStore {
                 snoozeUntil = o.optLong("snoozeUntil", 0L),
                 challenge = o.optString("challenge", "none"),
                 randomSound = o.optBoolean("randomSound", false),
+                snoozeCount = o.optInt("snoozeCount", 0),
             )
         }
     } catch (e: Exception) {
@@ -252,6 +259,8 @@ object Pref {
     const val FADE = "fade_seconds"
     const val DEF_VIBRATE = "def_vibrate"
     const val DEF_FADE = "def_fade"
+    const val DEF_CHALLENGE = "def_challenge"
+    const val SNOOZE_LIMIT = "snooze_limit"
     const val DEF_SOUND_URI = "def_sound_uri"
     const val DEF_SOUND_NAME = "def_sound_name"
     const val SLEEP_ON = "sleep_on"

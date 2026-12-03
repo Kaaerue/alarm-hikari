@@ -79,7 +79,12 @@ class RingService : Service() {
         startForegroundCompat(buildNotification(alarm))
 
         // Alarm sekali dimatikan, alarm berulang dijadwalkan ke kemunculan berikutnya.
-        val updated = alarm.copy(snoozeUntil = 0L, enabled = alarm.days.isNotEmpty())
+        // Bunyi dari tunda mempertahankan hitungan tunda; bunyi baru mulai dari nol.
+        val fromSnooze = alarm.snoozeUntil > 0L
+        val updated = alarm.copy(
+            snoozeUntil = 0L, enabled = alarm.days.isNotEmpty(),
+            snoozeCount = if (fromSnooze) alarm.snoozeCount else 0,
+        )
         AlarmStore.upsert(this, updated)
         Scheduler.schedule(this, updated)
 
@@ -140,6 +145,8 @@ class RingService : Service() {
 
     private fun dismiss(snooze: Boolean, missed: Boolean = false) {
         val id = currentId
+        val pre = if (id >= 0) AlarmStore.get(this, id) else null
+        val canSnooze = snooze && AlarmStore.snoozeLimit(this).let { lim -> lim == 0 || (pre?.snoozeCount ?: 0) < lim }
         stopPlayback()
         ringing = false
         if (id >= 0) {
@@ -153,15 +160,19 @@ class RingService : Service() {
                     label = a?.label ?: "",
                     hour = a?.hour ?: 0,
                     minute = a?.minute ?: 0,
-                    result = if (missed) "missed" else if (snooze) "snoozed" else "stopped",
+                    result = if (missed) "missed" else if (canSnooze) "snoozed" else "stopped",
                     seconds = ((now - ringStart) / 1000L).toInt(),
                 ),
             )
         }
-        if (snooze && id >= 0) {
+        if (canSnooze && id >= 0) {
             AlarmStore.get(this, id)?.let { a ->
                 val minutes = AlarmStore.snoozeMinutes(this)
-                val u = a.copy(enabled = true, snoozeUntil = System.currentTimeMillis() + minutes * 60_000L)
+                val u = a.copy(
+                    enabled = true,
+                    snoozeUntil = System.currentTimeMillis() + minutes * 60_000L,
+                    snoozeCount = a.snoozeCount + 1,
+                )
                 AlarmStore.upsert(this, u)
                 Scheduler.schedule(this, u)
             }
@@ -223,6 +234,7 @@ class RingService : Service() {
             this, 102, Intent(this, RingService::class.java).setAction(ACTION_SNOOZE), flags,
         )
         val minutes = AlarmStore.snoozeMinutes(this)
+        val canSnooze = AlarmStore.snoozeLimit(this).let { it == 0 || a.snoozeCount < it }
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_alarm)
             .setContentTitle(a.label.ifBlank { "Alarm" })
@@ -237,7 +249,7 @@ class RingService : Service() {
             .apply {
                 // Dengan tantangan bangun, alarm hanya bisa berhenti lewat layar tantangan.
                 if (a.challenge == "none") {
-                    addAction(0, "スヌーズ · Tunda $minutes menit", snooze)
+                    if (canSnooze) addAction(0, "スヌーズ · Tunda $minutes menit", snooze)
                     addAction(0, "止める · Matikan", stop)
                 }
             }

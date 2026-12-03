@@ -355,6 +355,8 @@ fun SettingsScreen(
     var fade by remember { mutableIntStateOf(AlarmStore.int(ctx, Pref.FADE, 30)) }
     var defVib by remember { mutableStateOf(AlarmStore.bool(ctx, Pref.DEF_VIBRATE, true)) }
     var defFade by remember { mutableStateOf(AlarmStore.bool(ctx, Pref.DEF_FADE, true)) }
+    var defChallenge by remember { mutableStateOf(AlarmStore.str(ctx, Pref.DEF_CHALLENGE) ?: "none") }
+    var snoozeLimit by remember { mutableIntStateOf(AlarmStore.snoozeLimit(ctx)) }
     var defSound by remember { mutableStateOf(AlarmStore.str(ctx, Pref.DEF_SOUND_NAME)) }
     var confirm by remember { mutableStateOf(false) }
     var sleepOn by remember { mutableStateOf(AlarmStore.bool(ctx, Pref.SLEEP_ON, false)) }
@@ -446,6 +448,22 @@ fun SettingsScreen(
                 ) {
                     snooze = minuteOptions[it]
                     AlarmStore.setSnoozeMinutes(ctx, snooze)
+                }
+                Cap("回数 · Batas tunda")
+                SegRow(
+                    listOf("∞" to "Tanpa batas", "3回" to "3 kali", "5回" to "5 kali"),
+                    listOf(0, 3, 5).indexOf(snoozeLimit).coerceAtLeast(0),
+                ) {
+                    snoozeLimit = listOf(0, 3, 5)[it]
+                    AlarmStore.putInt(ctx, Pref.SNOOZE_LIMIT, snoozeLimit)
+                }
+                Cap("チャレンジ · Tantangan untuk alarm baru")
+                SegRow(
+                    listOf("なし" to "Tanpa", "タップ" to "Ketuk 10x", "計算" to "Hitung 3"),
+                    listOf("none", "tap", "math").indexOf(defChallenge).coerceAtLeast(0),
+                ) {
+                    defChallenge = listOf("none", "tap", "math")[it]
+                    AlarmStore.putStr(ctx, Pref.DEF_CHALLENGE, defChallenge)
                 }
                 Cap("自動停止 · Berhenti otomatis")
                 SegRow(
