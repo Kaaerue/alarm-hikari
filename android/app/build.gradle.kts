@@ -12,13 +12,28 @@ android {
         applicationId = "com.hikari.alarm"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // Nomor run CI naik setiap build, jadi APK baru selalu bisa menimpa yang lama.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionName = "1.0.${versionCode}"
+    }
+
+    // Kunci tetap yang ikut di repo, supaya semua build punya tanda tangan yang sama dan bisa diperbarui.
+    signingConfigs {
+        create("shared") {
+            storeFile = file("hikari.keystore")
+            storePassword = "hikari-debug"
+            keyAlias = "hikari"
+            keyPassword = "hikari-debug"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("shared")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("shared")
         }
     }
     compileOptions {
