@@ -14,7 +14,7 @@ android {
         targetSdk = 35
         // Nomor run CI naik setiap build, jadi APK baru selalu bisa menimpa yang lama.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
-        versionName = "1.0.${versionCode}"
+        versionName = "1.5"
     }
 
     // Kunci tetap yang ikut di repo, supaya semua build punya tanda tangan yang sama dan bisa diperbarui.
