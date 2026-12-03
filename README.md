@@ -33,3 +33,6 @@ Setiap push ke `main` yang mengubah folder `android/` otomatis membangun APK deb
 - **Tantangan bangun**: pilih untuk tiap alarm, なし (tanpa), タップ (ketuk 10 kali), atau 計算 (jawab 3 soal perkalian). Dengan tantangan aktif, tombol matikan dan tunda disembunyikan.
 - **Nada acak**: simpan beberapa file suara di Setelan, lalu nyalakan "Nada acak dari daftar" di alarm.
 - **おやすみ**: pengingat tidur harian dengan jam yang bisa diatur, dan ringkasan jam bangun berikutnya.
+- **Batas tunda**: di Setelan pilih tanpa batas, 3 kali, atau 5 kali tunda per kali bunyi. Setelah batas tercapai, tombol tunda hilang.
+- **Tantangan default**: tantangan yang dipakai otomatis untuk alarm baru.
+- **Label cepat**: pilihan Kuliah, Kerja, Jalan, dan Bangun pagi saat membuat atau mengedit alarm.

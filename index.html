@@ -297,6 +297,12 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
       <label class="cap" for="newLabel">ラベル · Nama alarm (opsional)</label>
       <input type="text" id="newLabel" maxlength="40" placeholder="Bangun pagi, kuliah, praktikum">
     </div>
+    <div class="row" id="labelChips">
+      <button class="btn small" type="button" data-lbl="学校 · Kuliah"><span>Kuliah</span><span class="jp">学校</span></button>
+      <button class="btn small" type="button" data-lbl="仕事 · Kerja"><span>Kerja</span><span class="jp">仕事</span></button>
+      <button class="btn small" type="button" data-lbl="散歩 · Jalan"><span>Jalan</span><span class="jp">散歩</span></button>
+      <button class="btn small" type="button" data-lbl="朝活 · Bangun pagi"><span>Bangun pagi</span><span class="jp">朝活</span></button>
+    </div>
     <div class="field">
       <span class="cap" id="repLabel">繰り返し · Ulangi</span>
       <div class="tiles" role="group" aria-labelledby="repLabel" id="tiles"></div>
@@ -446,6 +452,22 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
         <input class="sr" type="radio" name="snz" id="sn15" value="15"><label for="sn15"><span class="k">15分</span><span class="n">15 menit</span></label>
       </div>
     </div>
+    <div class="field">
+      <span class="cap" id="defChLabel">チャレンジ · Tantangan untuk alarm baru</span>
+      <div class="seg three" role="radiogroup" aria-labelledby="defChLabel">
+        <input class="sr" type="radio" name="defch" id="dc0" value="none"><label for="dc0"><span class="k">なし</span><span class="n">Tanpa</span></label>
+        <input class="sr" type="radio" name="defch" id="dc1" value="tap"><label for="dc1"><span class="k">タップ</span><span class="n">Ketuk 10x</span></label>
+        <input class="sr" type="radio" name="defch" id="dc2" value="math"><label for="dc2"><span class="k">計算</span><span class="n">Hitung 3</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <span class="cap" id="limLabel">回数 · Batas tunda</span>
+      <div class="seg three" role="radiogroup" aria-labelledby="limLabel">
+        <input class="sr" type="radio" name="lim" id="lm0" value="0"><label for="lm0"><span class="k">∞</span><span class="n">Tanpa batas</span></label>
+        <input class="sr" type="radio" name="lim" id="lm3" value="3"><label for="lm3"><span class="k">3回</span><span class="n">3 kali</span></label>
+        <input class="sr" type="radio" name="lim" id="lm5" value="5"><label for="lm5"><span class="k">5回</span><span class="n">5 kali</span></label>
+      </div>
+    </div>
     <label class="check" for="wake">
       <input type="checkbox" id="wake">
       <span>Jaga layar tetap menyala selama halaman ini terbuka</span>
@@ -552,6 +574,10 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
   var testing = false;
   var playingSound = false;
   var pool = [];
+  var DEF_CH = 'none';
+  var LIMIT = 0;
+  var DC_KEY = 'alarmNadaAnime.defch';
+  var LIM_KEY = 'alarmNadaAnime.limit';
   var SLEEP_KEY = 'alarmNadaAnime.sleep';
   var sleep = { on: false, time: '22:30' };
   var sleepFiredDay = '';
@@ -603,6 +629,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     try { var sz = +localStorage.getItem(SNZ_KEY); if (sz === 10 || sz === 15) SNOOZE = sz; } catch (e) {}
     try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); if (!Array.isArray(hist)) hist = []; } catch (e) { hist = []; }
     try { var sl = JSON.parse(localStorage.getItem(SLEEP_KEY) || 'null'); if (sl) sleep = { on: !!sl.on, time: sl.time || '22:30' }; } catch (e) {}
+    try { DEF_CH = localStorage.getItem(DC_KEY) || 'none'; LIMIT = +(localStorage.getItem(LIM_KEY) || 0) || 0; } catch (e) {}
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify({ alarms: alarms, vol: vol })); } catch (e) {}
@@ -897,6 +924,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     ringing = a;
     ringStart = Date.now();
     if (!a.days.length) a.on = false;
+    if (!a.snoozeUntil) a.snoozeCount = 0;
     a.snoozeUntil = null;
     save();
     render();
@@ -973,7 +1001,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     var on = mode !== 'none';
     chalState = { mode: mode, taps: 0, step: 0, a: 0, b: 0 };
     $('stop').hidden = on;
-    $('snooze').hidden = on;
+    $('snooze').hidden = on || limitReached(a);
     $('chal').hidden = !on;
     $('chalQ').hidden = mode !== 'math';
     $('chalIn').hidden = mode !== 'math';
@@ -1108,6 +1136,34 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     renderSleep();
   });
 
+  /* ---------- preferensi tambahan ---------- */
+  function limitReached(a) { return LIMIT > 0 && (a.snoozeCount || 0) >= LIMIT; }
+  function applyPrefs() {
+    var r = document.querySelector('input[name=defch][value="' + DEF_CH + '"]');
+    if (r) r.checked = true;
+    var c = document.querySelector('input[name=chal][value="' + DEF_CH + '"]');
+    if (c) c.checked = true;
+    var l = document.querySelector('input[name=lim][value="' + LIMIT + '"]');
+    if (l) l.checked = true;
+  }
+  document.querySelectorAll('input[name=defch]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      DEF_CH = r.value;
+      try { localStorage.setItem(DC_KEY, DEF_CH); } catch (e) {}
+      applyPrefs();
+    });
+  });
+  document.querySelectorAll('input[name=lim]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      LIMIT = +r.value;
+      try { localStorage.setItem(LIM_KEY, String(LIMIT)); } catch (e) {}
+    });
+  });
+  $('labelChips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lbl]');
+    if (b) $('newLabel').value = b.getAttribute('data-lbl');
+  });
+
   /* ---------- event ---------- */
   $('addForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1210,6 +1266,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
     if (ringing) {
       ringing.on = true;
       ringing.snoozeUntil = Date.now() + SNOOZE * 60000;
+      ringing.snoozeCount = (ringing.snoozeCount || 0) + 1;
     }
     endRing();
   });
@@ -1356,6 +1413,7 @@ input.sr:focus-visible + label { outline: 2px solid var(--accent); outline-offse
       renderPool();
     }).catch(function () {});
     renderSleep();
+    applyPrefs();
   } catch (e) {}
 })();
 </script>
